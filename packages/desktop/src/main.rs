@@ -1,21 +1,30 @@
+use api::{catalog, WingKind};
 use dioxus::prelude::*;
+use ui::{HallView, MuseumShell, RoomView};
 
-use ui::Navbar;
-use views::{Blog, Home};
+mod routing {
+    #![allow(unreachable_code)]
+    use super::{ExhibitRoom, Hall};
+    use dioxus::prelude::*;
 
-mod views;
-
-#[derive(Debug, Clone, Routable, PartialEq)]
-#[rustfmt::skip]
-enum Route {
-    #[layout(DesktopNavbar)]
-    #[route("/")]
-    Home {},
-    #[route("/blog/:id")]
-    Blog { id: i32 },
+    #[derive(Debug, Clone, Routable, PartialEq)]
+    #[rustfmt::skip]
+    pub enum Route {
+        #[route("/")]
+        Hall {},
+        #[route("/exhibit/:id")]
+        ExhibitRoom { id: String },
+    }
 }
 
-const MAIN_CSS: Asset = asset!("/assets/main.css");
+use routing::Route;
+
+#[derive(Clone, Copy)]
+struct AppState {
+    map_open: Signal<bool>,
+    audio_enabled: Signal<bool>,
+    guided_tour: Signal<bool>,
+}
 
 fn main() {
     dioxus::launch(App);
@@ -23,32 +32,121 @@ fn main() {
 
 #[component]
 fn App() -> Element {
-    // Build cool things ✌️
+    let state = AppState {
+        map_open: use_signal(|| false),
+        audio_enabled: use_signal(|| true),
+        guided_tour: use_signal(|| false),
+    };
+    use_context_provider(|| state);
 
     rsx! {
-        // Global app resources
-        document::Link { rel: "stylesheet", href: MAIN_CSS }
-
+        document::Title { "{catalog().museum_name}" }
         Router::<Route> {}
     }
 }
 
-/// A desktop-specific Router around the shared `Navbar` component
-/// which allows us to use the desktop-specific `Route` enum.
 #[component]
-fn DesktopNavbar() -> Element {
+fn Hall() -> Element {
+    let nav = use_navigator();
+    let mut state = use_context::<AppState>();
+    let cat = catalog();
+
     rsx! {
-        Navbar {
-            Link {
-                to: Route::Home {},
-                "Home"
-            }
-            Link {
-                to: Route::Blog { id: 1 },
-                "Blog"
+        MuseumShell {
+            can_go_back: false,
+            breadcrumb: cat.hall.breadcrumb.clone(),
+            current_exhibit_id: None,
+            map_open: state.map_open,
+            audio_enabled: state.audio_enabled,
+            on_back: move |_| {},
+            on_home: move |_| {
+                state.guided_tour.set(false);
+                nav.push(Route::Hall {});
+            },
+            on_select_exhibit: move |id: &'static str| {
+                nav.push(Route::ExhibitRoom { id: id.to_string() });
+            },
+
+            HallView {
+                on_enter_wing: move |wing: WingKind| {
+                    state.guided_tour.set(false);
+                    if let Some(exhibit) = cat.first_in_wing(wing) {
+                        nav.push(Route::ExhibitRoom {
+                            id: exhibit.id.clone(),
+                        });
+                    }
+                },
+                on_start_tour: move |_| {
+                    state.guided_tour.set(true);
+                    if let Some(exhibit) = cat.first_in_wing(WingKind::Permanent) {
+                        nav.push(Route::ExhibitRoom {
+                            id: exhibit.id.clone(),
+                        });
+                    }
+                },
+                on_open_map: move |_| state.map_open.set(true),
             }
         }
+    }
+}
 
-        Outlet::<Route> {}
+#[component]
+fn ExhibitRoom(id: String) -> Element {
+    let nav = use_navigator();
+    let mut state = use_context::<AppState>();
+    let cat = catalog();
+
+    let Some(exhibit) = cat
+        .exhibit_by_id(&id)
+        .or_else(|| cat.first_in_wing(WingKind::Permanent))
+    else {
+        return rsx! {
+            div { class: "museum-viewport", "Aucune pièce disponible dans le catalogue." }
+        };
+    };
+
+    let wing_prefix = cat
+        .wing_info(exhibit.wing)
+        .map(|w| w.breadcrumb_prefix.as_str())
+        .unwrap_or("EXPOSITION");
+    let breadcrumb = format!("{wing_prefix}  /  PIÈCE {}", exhibit.room_number);
+
+    rsx! {
+        MuseumShell {
+            can_go_back: true,
+            breadcrumb,
+            current_exhibit_id: Some(exhibit.id.as_str()),
+            map_open: state.map_open,
+            audio_enabled: state.audio_enabled,
+            on_back: move |_| {
+                state.guided_tour.set(false);
+                nav.push(Route::Hall {});
+            },
+            on_home: move |_| {
+                state.guided_tour.set(false);
+                nav.push(Route::Hall {});
+            },
+            on_select_exhibit: move |target_id: &'static str| {
+                nav.push(Route::ExhibitRoom {
+                    id: target_id.to_string(),
+                });
+            },
+
+            RoomView {
+                exhibit,
+                guided_tour: (state.guided_tour)(),
+                audio_enabled: (state.audio_enabled)(),
+                on_home: move |_| {
+                    state.guided_tour.set(false);
+                    nav.push(Route::Hall {});
+                },
+                on_select_exhibit: move |target_id: &'static str| {
+                    nav.push(Route::ExhibitRoom {
+                        id: target_id.to_string(),
+                    });
+                },
+                on_open_map: move |_| state.map_open.set(true),
+            }
+        }
     }
 }

@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="274" height="265" viewBox="0 0 274 265" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="left-door-surround">
+<path id="Vector" d="M0 252V123C0 41 58 0 137 0C216 0 274 41 274 123V252H0Z" fill="#1F3731"/>
+<path id="Vector_2" d="M11 252V123C11 50 64 10 137 10C210 10 263 50 263 123V252H245V123C245 60 200 29 137 29C74 29 29 60 29 123V252H11Z" fill="#70816A"/>
+<path id="Vector_3" d="M20 245V123C20 55 69 20 137 20C205 20 254 55 254 123V245" stroke-width="2" stroke="#B5A475"/>
+<path id="Vector_4" d="M29 252V122C29 60 75 29 137 29C199 29 245 60 245 122V252H29Z" fill="#162C2B"/>
+<path id="Vector_5" d="M40 252V122C40 68 82 41 137 41C192 41 234 68 234 122V252H40Z" fill="#F0E3BB"/>
+<path id="Vector_6" d="M40 122C40 68 82 41 137 41C145 41 152 42 159 43C104 51 70 79 70 129V252H40V122Z" fill="#D4CCA3"/>
+<path id="Vector_7" d="M70 230H234V252H40L70 230Z" fill="#E4D6AC"/>
+<path id="Vector_8" d="M125 5H149L146 35H128L125 5Z" fill="#A7976C"/>
+<path id="Vector_9" d="M133 10H141V28H133V10Z" fill="#D2BF8E"/>
+<path id="Vector_10" d="M52 45L64 58M222 45L210 58M22 89L36 93M252 89L238 93" stroke-width="2" stroke="#A59569"/>
+<path id="Vector_11" d="M41 119L71 133V252H41V119Z" fill="#315D4D" stroke-width="2" stroke="#162C2B"/>
+<path id="Vector_12" d="M233 119L203 133V252H233V119Z" fill="#315D4D" stroke-width="2" stroke="#162C2B"/>
+<path id="Vector_13" d="M226 135L211 142V223L226 220M48 135L63 142V223L48 220V135Z" stroke="#82916C"/>
+<path id="Vector_14" d="M64 180L68 181V196L64 195V180ZM206 181L210 180V195L206 196V181Z" fill="#C9B77D"/>
+<path id="Vector_15" d="M25 252H249L260 260H14L25 252Z" fill="#A7AE8A"/>
+<path id="Vector_16" d="M14 260H260V265H14V260Z" fill="#506450"/>
+</g>
+</svg>

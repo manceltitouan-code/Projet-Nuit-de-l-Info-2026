@@ -1,0 +1,23 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="98.28" height="60.84" viewBox="0 0 98.28 60.84" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Plan des ailes" clip-path="url(#clip0_0_145)">
+<path id="Vector" d="M89.7 0H8.58C3.8414 0 0 3.8414 0 8.58V52.26C0 56.9986 3.8414 60.84 8.58 60.84H89.7C94.4386 60.84 98.28 56.9986 98.28 52.26V8.58C98.28 3.8414 94.4386 0 89.7 0Z" fill="#F2F5EF"/>
+<g id="Vector_2">
+<path d="M9.36 14.04H88.92ZM9.36 30.42H88.92ZM9.36 46.8H88.92ZM22.62 6.24V54.6ZM49.14 6.24V54.6ZM75.66 6.24V54.6Z" fill="black"/>
+<path d="M9.36 14.04H88.92M9.36 30.42H88.92M9.36 46.8H88.92M22.62 6.24V54.6M49.14 6.24V54.6M75.66 6.24V54.6" stroke-width="0.78" stroke="#E2E9E0"/>
+</g>
+<path id="Vector_3" d="M14.04 21.84H41.34V16.38H58.5V21.84H84.24V39.78H62.4V49.92H37.44V39.78H14.04V21.84Z" fill="#D3E1D4" stroke-width="0.858" stroke-linejoin="round" stroke="#718F7C"/>
+<path id="Vector_4" d="M14.04 21.84H41.34V39.78H14.04V21.84Z" fill="#BDD6C9"/>
+<path id="Vector_5" d="M59.28 21.84H84.24V39.78H59.28V21.84Z" fill="#E6CBBA"/>
+<g id="Vector_6">
+<path d="M41.34 21.84V39.78ZM59.28 21.84V39.78ZM37.44 39.78H62.4Z" fill="black"/>
+<path d="M41.34 21.84V39.78M59.28 21.84V39.78M37.44 39.78H62.4" stroke-width="0.78" stroke="#718F7C"/>
+</g>
+<path id="Vector_7" d="M26.52 37.05C30.1816 37.05 33.15 34.0816 33.15 30.42C33.15 26.7584 30.1816 23.79 26.52 23.79C22.8584 23.79 19.89 26.7584 19.89 30.42C19.89 34.0816 22.8584 37.05 26.52 37.05Z" fill="#E8F5FB" stroke-width="0.858" stroke="white"/>
+<path id="Vector_8" d="M26.52 34.008C28.5016 34.008 30.108 32.4016 30.108 30.42C30.108 28.4384 28.5016 26.832 26.52 26.832C24.5384 26.832 22.932 28.4384 22.932 30.42C22.932 32.4016 24.5384 34.008 26.52 34.008Z" fill="#2876AE"/>
+</g>
+<defs>
+<clipPath id="clip0_0_145">
+<rect width="98.28" height="60.84" fill="white"/>
+</clipPath>
+</defs>
+</svg>

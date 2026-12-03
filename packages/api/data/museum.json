@@ -1,0 +1,100 @@
+{
+  "museum_name": "Le Musée des Réussites de l’Humanité",
+  "period_label": "LE MUSÉE · 2006 – 2046",
+  "hall": {
+    "scene_number": "01",
+    "scene_title": "HALL D’ENTRÉE",
+    "breadcrumb": "ACCUEIL  /  HALL DU MUSÉE",
+    "wings_heading": "LES DEUX AILES",
+    "minimap_label": "Hall d’entrée",
+    "robert_role": "ROBERT  /  GUIDE DU MUSÉE",
+    "robert_greeting": "Bienvenue au Musée ! Cliquez sur moi pour lancer une visite guidée automatique de l'exposition permanente.",
+    "robert_cta": "Visite guidée"
+  },
+  "wings": [
+    {
+      "id": "permanent",
+      "number": "01",
+      "title": "Exposition Permanente",
+      "minimap_label": "Aile permanente",
+      "breadcrumb_prefix": "EXPOSITION PERMANENTE",
+      "description": "2006 – 2046 : Les grandes inventions, innovations et aventures humaines qui ont façonné notre avenir."
+    },
+    {
+      "id": "temporary",
+      "number": "02",
+      "title": "Exposition Temporaire",
+      "minimap_label": "Aile temporaire",
+      "breadcrumb_prefix": "EXPOSITION TEMPORAIRE",
+      "description": "Insolite, décalé et expérimental : explorez les curiosités et pépites inattendues de l'histoire."
+    }
+  ],
+  "exhibits": [
+    {
+      "id": "james-webb",
+      "wing": "permanent",
+      "room_number": "01",
+      "scene_number": "02",
+      "gallery_name": "GALERIE SPATIALE",
+      "section_subtitle": "EXPLORER L’UNIVERS",
+      "year": 2021,
+      "category": "ASTRONOMIE",
+      "title": "Le télescope spatial James-Webb",
+      "summary": "Lancé en 2021, James-Webb observe l’Univers en infrarouge. Son miroir doré capte la lumière des premières galaxies et aide à étudier l’atmosphère de planètes lointaines.",
+      "examine_label": "Examiner le télescope",
+      "details": [
+        "Miroir primaire de 6,5 mètres composé de 18 hexagones en béryllium recouverts d’or.",
+        "Placé au point de Lagrange L2 à 1,5 million de km de la Terre, protégé par un bouclier thermique à 5 couches.",
+        "Observe la formation des toutes premières galaxies et analyse la composition chimique des exoplanètes."
+      ],
+      "robert_prompt": "Écoutez l’histoire de James-Webb ou poursuivez la visite guidée de l’exposition permanente.",
+      "robert_story": "Lancé le 25 décembre 2021 depuis Kourou par une fusée Ariane 5, le télescope spatial James-Webb représente vingt ans de coopération internationale. Déplié avec une précision d’horlogerie dans l’espace profond, son miroir doré capte aujourd’hui la lumière émise il y a plus de treize milliards d’années.",
+      "scene_key": "space_gallery",
+      "artifact_key": "james_webb"
+    },
+    {
+      "id": "fusion-propre-2038",
+      "wing": "permanent",
+      "room_number": "02",
+      "scene_number": "03",
+      "gallery_name": "GALERIE DU FUTUR",
+      "section_subtitle": "ÉNERGIES DE DEMAIN",
+      "year": 2038,
+      "category": "ÉNERGIE & CLIMAT",
+      "title": "Les réacteurs à fusion compacts",
+      "summary": "En 2038, des réacteurs modulaires à confinement magnétique fournissent une électricité décarbonée à partir d’isotopes d’hydrogène, sans déchets à vie longue.",
+      "examine_label": "Examiner le réacteur",
+      "details": [
+        "Récit prospectif (2027–2046) inspiré des avancées en aimants supraconducteurs à haute température.",
+        "Alimente des micro-réseaux urbains et des usines de dessalement côtier en continu.",
+        "Fruit d’un consortium scientifique ouvert ayant partagé ses modèles de plasma en licence libre."
+      ],
+      "robert_prompt": "Découvrez ce jalon prospectif de 2038 ou continuez votre exploration du musée.",
+      "robert_story": "Attention, nous entrons dans les souvenirs fragiles du futur ! En 2038, la maîtrise du plasma confiné par des aimants supraconducteurs ouvre une ère d’énergie abondante et sobre en carbone, imaginée dès les laboratoires des années 2020.",
+      "scene_key": "space_gallery",
+      "artifact_key": "fusion_core"
+    },
+    {
+      "id": "concours-lepine-curiosites",
+      "wing": "temporary",
+      "room_number": "01",
+      "scene_number": "04",
+      "gallery_name": "CABINET INSOLITE",
+      "section_subtitle": "ESPRIT CONCOURS LÉPINE",
+      "year": 2018,
+      "category": "INVENTION QUOTIDIENNE",
+      "title": "L’atelier des trouvailles imprévues",
+      "summary": "Des inventeurs passionnés détournent des objets du quotidien : outils low-tech, prototypes bricolés en garage et accidents heureux devenus indispensables.",
+      "examine_label": "Examiner la vitrine",
+      "details": [
+        "Célèbre l’inventivité citoyenne, des médaillés du Concours Lépine aux collectifs de makers.",
+        "Met à l’honneur les solutions frugales, réparables et conçues sans laboratoire géant.",
+        "Chaque nouvel événement insolite peut être ajouté directement dans le catalogue JSON du musée."
+      ],
+      "robert_prompt": "Bienvenue dans l’aile temporaire ! Écoutez l’anecdote de Robert sur nos inventeurs les plus audacieux.",
+      "robert_story": "Toutes les grandes révolutions ne naissent pas dans des centres spatiaux ! Ici, on célèbre les idées farfelues, les prototypes assemblés à minuit et les accidents géniaux qui prouvent que l’ingéniosité appartient à tout le monde.",
+      "scene_key": "space_gallery",
+      "artifact_key": "curiosity_vault"
+    }
+  ]
+}

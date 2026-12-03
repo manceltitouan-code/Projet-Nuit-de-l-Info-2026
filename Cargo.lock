@@ -61,6 +61,8 @@ name = "api"
 version = "0.1.0"
 dependencies = [
  "dioxus",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1016,6 +1018,7 @@ dependencies = [
 name = "desktop"
 version = "0.1.0"
 dependencies = [
+ "api",
  "dioxus",
  "ui",
 ]
@@ -6142,6 +6145,7 @@ dependencies = [
 name = "web"
 version = "0.1.0"
 dependencies = [
+ "api",
  "dioxus",
  "ui",
 ]
