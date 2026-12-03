@@ -13,3 +13,57 @@ dioxus = { version = "0.7.1" }
 # workspace
 ui = { path = "packages/ui" }
 api = { path = "packages/api" }
+
+# =====================================================================
+# DEV : compilation rapide + bonnes infos de debug
+# =====================================================================
+[profile.dev]
+opt-level = 0
+debug = "line-tables-only" # backtraces lisibles, bien plus léger que "full"
+split-debuginfo = "unpacked" # liens plus rapides sous Linux
+incremental = true
+overflow-checks = true
+
+[profile.dev.package."*"]
+opt-level = 2 # dépendances (axum, tokio, dioxus) rapides en dev
+
+[profile.dev.build-override]
+opt-level = 3 # macros proc et build scripts
+
+[profile.wasm-dev] # dx --web (client)
+inherits = "dev"
+opt-level = 1
+debug = true # noms de fonctions dans la console du navigateur
+
+[profile.server-dev] # dx --web (server)
+inherits = "dev"
+
+[profile.desktop-dev] # dx --desktop
+inherits = "dev"
+
+# =====================================================================
+# RELEASE : taille minimale
+# =====================================================================
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = false
+incremental = false
+
+[profile.wasm-release] # dx --web (client)
+inherits = "release"
+opt-level = "z"
+strip = "none" # ne jamais strip les sections custom : wasm-bindgen en a besoin
+
+[profile.server-release] # dx --web (server)
+inherits = "release"
+opt-level = "s"
+strip = "symbols"
+
+[profile.desktop-release] # dx --desktop
+inherits = "release"
+opt-level = "s"
+strip = "symbols"
