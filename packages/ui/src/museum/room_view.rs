@@ -28,8 +28,7 @@ pub fn RoomView(
     let (prev_id, next_id) = cat.neighbors(exhibit);
     let wing_label = cat
         .wing_info(exhibit.wing)
-        .map(|w| w.minimap_label.as_str())
-        .unwrap_or("Galerie");
+        .map_or("Galerie", |w| w.minimap_label.as_str());
 
     let mut inspect_open = use_signal(|| false);
     let mut robert_open = use_signal(|| true);
@@ -258,8 +257,8 @@ pub fn RoomView(
                     message: robert_message,
                     cta_label: listen_label,
                     cta_kind: RobertCtaKind::Listen,
-                    on_cta: move |_| listening.toggle(),
-                    on_close: move |_| robert_open.set(false),
+                    on_cta: move |()| listening.toggle(),
+                    on_close: move |()| robert_open.set(false),
                 }
             }
         }

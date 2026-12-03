@@ -185,8 +185,8 @@ pub fn HallView(
                     message: hall.robert_greeting.as_str(),
                     cta_label: hall.robert_cta.as_str(),
                     cta_kind: RobertCtaKind::GuidedTour,
-                    on_cta: move |_| on_start_tour.call(()),
-                    on_close: move |_| robert_open.set(false),
+                    on_cta: move |()| on_start_tour.call(()),
+                    on_close: move |()| robert_open.set(false),
                 }
             }
         }

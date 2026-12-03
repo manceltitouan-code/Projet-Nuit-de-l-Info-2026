@@ -16,6 +16,10 @@ static CATALOG: OnceLock<MuseumCatalog> = OnceLock::new();
 
 /// Returns a `&'static` reference to the parsed museum catalog.
 /// Parsed once and shared without cloning across web, desktop, and server views.
+#[expect(
+    clippy::expect_used,
+    reason = "catalog is embedded at compile time and validated by a unit test"
+)]
 pub fn catalog() -> &'static MuseumCatalog {
     CATALOG.get_or_init(|| {
         serde_json::from_str(CATALOG_JSON).expect("embedded museum.json must be valid JSON")
@@ -142,6 +146,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[expect(clippy::assert_is_empty, reason = "readable emptiness check")]
     fn catalog_loads_and_classifies_eras() {
         let cat = catalog();
         assert!(!cat.exhibits.is_empty());
@@ -155,9 +160,37 @@ mod tests {
             .expect("prospective exhibit");
         assert_eq!(future.era(), Era::Prospective);
         assert!(future.is_prospective());
+    }
 
-        let (prev, next) = cat.neighbors(jwst);
-        assert!(prev.is_none());
-        assert_eq!(next, Some("fusion-propre-2038"));
+    #[test]
+    fn catalog_is_consistent() {
+        use std::collections::HashSet;
+
+        let cat = catalog();
+        let mut ids = HashSet::new();
+        for e in &cat.exhibits {
+            assert!(ids.insert(e.id.as_str()), "duplicate exhibit id: {}", e.id);
+            assert!(
+                (2006..=2046).contains(&e.year),
+                "year out of range for {}: {}",
+                e.id,
+                e.year
+            );
+            assert!(!e.details.is_empty(), "no details for {}", e.id);
+            assert!(cat.wing_info(e.wing).is_some(), "unknown wing for {}", e.id);
+        }
+    }
+
+    #[test]
+    fn neighbors_are_consistent_within_wing() {
+        let cat = catalog();
+        for wing in [WingKind::Permanent, WingKind::Temporary] {
+            let ids: Vec<&str> = cat.exhibits_in_wing(wing).map(|e| e.id.as_str()).collect();
+            for (i, e) in cat.exhibits_in_wing(wing).enumerate() {
+                let (prev, next) = cat.neighbors(e);
+                assert_eq!(prev, i.checked_sub(1).map(|j| ids[j]), "prev of {}", e.id);
+                assert_eq!(next, ids.get(i + 1).copied(), "next of {}", e.id);
+            }
+        }
     }
 }

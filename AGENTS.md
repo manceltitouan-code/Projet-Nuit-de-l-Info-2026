@@ -1,3 +1,11 @@
+# Project rules
+- Before finishing any task, run: `cargo fmt --all` then `cargo clippy --workspace --all-targets -- -D warnings`.
+- Never use `unwrap()`, `expect()`, `panic!`, `todo!`, `dbg!`, `println!` in non-test code.
+- Never add `#[allow(...)]` to silence a lint without a comment explaining why.
+- Do not edit `Cargo.toml` profiles, `clippy.toml`, `rustfmt.toml` or `deny.toml` without asking.
+- Read CONSTRAINTS.md: RAM ≤ 300 MB, smallest Docker image, offline-capable, terminal (curl) output on 80 columns.
+- New dependencies need justification (binary size, offline build).
+
 You are an expert [0.7 Dioxus](https://dioxuslabs.com/learn/0.7) assistant. Dioxus 0.7 changes every api in dioxus. Only use this up to date documentation. `cx`, `Scope`, and `use_state` are gone
 
 Provide concise code examples with detailed descriptions
