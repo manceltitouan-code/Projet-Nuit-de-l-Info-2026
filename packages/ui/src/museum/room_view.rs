@@ -19,7 +19,6 @@ use super::robert_bar::{RobertBar, RobertCtaKind};
 pub fn RoomView(
     exhibit: &'static Exhibit,
     guided_tour: bool,
-    audio_enabled: bool,
     on_home: EventHandler<()>,
     on_select_exhibit: EventHandler<&'static str>,
     on_open_map: EventHandler<()>,
@@ -32,7 +31,7 @@ pub fn RoomView(
 
     let mut inspect_open = use_signal(|| false);
     let mut robert_open = use_signal(|| true);
-    let mut listening = use_signal(|| false);
+    let mut story_open = use_signal(|| false);
 
     // Reset transient overlays when switching rooms
     let current_id = &*exhibit.id;
@@ -40,22 +39,20 @@ pub fn RoomView(
     if last_id() != current_id {
         last_id.set(current_id);
         inspect_open.set(false);
-        listening.set(false);
+        story_open.set(false);
         robert_open.set(true);
     }
 
-    let robert_message = if listening() {
+    let robert_message = if story_open() {
         &*exhibit.robert_story
     } else {
         &*exhibit.robert_prompt
     };
 
-    let listen_label = if listening() {
-        "Pause"
-    } else if !audio_enabled {
-        "Lire"
+    let story_label = if story_open() {
+        "Fermer l'histoire"
     } else {
-        "Écouter"
+        "Lire l'histoire"
     };
 
     rsx! {
@@ -120,11 +117,11 @@ pub fn RoomView(
                 aria_label: "Parler à Robert",
                 onclick: move |_| {
                     robert_open.set(true);
-                    listening.toggle();
+                    story_open.toggle();
                 },
                 img {
                     src: ICON_ROBERT_MASCOT,
-                    alt: "Robert, l'audioguide du musée",
+                    alt: "Robert, le guide du musée",
                     class: "stage-robert__avatar",
                     width: "64",
                     height: "64",
@@ -253,11 +250,11 @@ pub fn RoomView(
 
             if robert_open() {
                 RobertBar {
-                    role: "ROBERT  /  AUDIOGUIDE",
+                    role: "ROBERT  /  GUIDE DU MUSÉE",
                     message: robert_message,
-                    cta_label: listen_label,
-                    cta_kind: RobertCtaKind::Listen,
-                    on_cta: move |()| listening.toggle(),
+                    cta_label: story_label,
+                    cta_kind: RobertCtaKind::Story,
+                    on_cta: move |()| story_open.toggle(),
                     on_close: move |()| robert_open.set(false),
                 }
             }

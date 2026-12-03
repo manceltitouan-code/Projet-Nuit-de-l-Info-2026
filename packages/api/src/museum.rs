@@ -146,7 +146,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[expect(clippy::assert_is_empty, reason = "readable emptiness check")]
     fn catalog_loads_and_classifies_eras() {
         let cat = catalog();
         assert!(!cat.exhibits.is_empty());

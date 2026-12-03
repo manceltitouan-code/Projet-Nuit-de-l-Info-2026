@@ -5,9 +5,7 @@ use std::borrow::Cow;
 use api::{catalog, WingKind};
 use dioxus::prelude::*;
 
-use super::assets::{
-    ICON_AUDIO, ICON_BACK, ICON_BACK_MUTED, ICON_CLOSE, ICON_EMBLEM, ICON_MAP, MUSEUM_CSS,
-};
+use super::assets::{ICON_BACK, ICON_BACK_MUTED, ICON_CLOSE, ICON_EMBLEM, ICON_MAP, MUSEUM_CSS};
 
 #[component]
 pub fn MuseumShell(
@@ -15,7 +13,6 @@ pub fn MuseumShell(
     breadcrumb: Cow<'static, str>,
     current_exhibit_id: Option<&'static str>,
     mut map_open: Signal<bool>,
-    mut audio_enabled: Signal<bool>,
     on_back: EventHandler<()>,
     on_home: EventHandler<()>,
     on_select_exhibit: EventHandler<&'static str>,
@@ -36,11 +33,6 @@ pub fn MuseumShell(
         "topbar-btn topbar-btn--active"
     } else {
         "topbar-btn"
-    };
-    let audio_class = if audio_enabled() {
-        "topbar-btn topbar-btn--active"
-    } else {
-        "topbar-btn topbar-btn--muted"
     };
 
     rsx! {
@@ -94,24 +86,6 @@ pub fn MuseumShell(
                             onclick: move |_| map_open.toggle(),
                             img {
                                 src: ICON_MAP,
-                                alt: "",
-                                class: "topbar-btn__icon",
-                                width: "15",
-                                height: "15",
-                            }
-                        }
-                        button {
-                            r#type: "button",
-                            class: audio_class,
-                            aria_label: if audio_enabled() {
-                                "Désactiver l'audioguide"
-                            } else {
-                                "Activer l'audioguide"
-                            },
-                            aria_pressed: "{audio_enabled()}",
-                            onclick: move |_| audio_enabled.toggle(),
-                            img {
-                                src: ICON_AUDIO,
                                 alt: "",
                                 class: "topbar-btn__icon",
                                 width: "15",

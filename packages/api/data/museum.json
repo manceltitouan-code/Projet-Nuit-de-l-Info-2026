@@ -47,7 +47,7 @@
         "Placé au point de Lagrange L2 à 1,5 million de km de la Terre, protégé par un bouclier thermique à 5 couches.",
         "Observe la formation des toutes premières galaxies et analyse la composition chimique des exoplanètes."
       ],
-      "robert_prompt": "Écoutez l’histoire de James-Webb ou poursuivez la visite guidée de l’exposition permanente.",
+      "robert_prompt": "Découvrez l’histoire de James-Webb ou poursuivez la visite guidée de l’exposition permanente.",
       "robert_story": "Lancé le 25 décembre 2021 depuis Kourou par une fusée Ariane 5, le télescope spatial James-Webb représente vingt ans de coopération internationale. Déplié avec une précision d’horlogerie dans l’espace profond, son miroir doré capte aujourd’hui la lumière émise il y a plus de treize milliards d’années.",
       "scene_key": "space_gallery",
       "artifact_key": "james_webb"
@@ -91,7 +91,7 @@
         "Met à l’honneur les solutions frugales, réparables et conçues sans laboratoire géant.",
         "Chaque nouvel événement insolite peut être ajouté directement dans le catalogue JSON du musée."
       ],
-      "robert_prompt": "Bienvenue dans l’aile temporaire ! Écoutez l’anecdote de Robert sur nos inventeurs les plus audacieux.",
+      "robert_prompt": "Bienvenue dans l’aile temporaire ! Découvrez l’anecdote de Robert sur nos inventeurs les plus audacieux.",
       "robert_story": "Toutes les grandes révolutions ne naissent pas dans des centres spatiaux ! Ici, on célèbre les idées farfelues, les prototypes assemblés à minuit et les accidents géniaux qui prouvent que l’ingéniosité appartient à tout le monde.",
       "scene_key": "space_gallery",
       "artifact_key": "curiosity_vault"

@@ -11,7 +11,6 @@ pub const ICON_BACK_MUTED: Asset = asset!("/assets/museum/icons/back_muted.svg")
 pub const ICON_BACK: Asset = asset!("/assets/museum/icons/back.svg");
 pub const ICON_EMBLEM: Asset = asset!("/assets/museum/icons/emblem.svg");
 pub const ICON_MAP: Asset = asset!("/assets/museum/icons/map.svg");
-pub const ICON_AUDIO: Asset = asset!("/assets/museum/icons/audio.svg");
 pub const ICON_EXPLORE_DIAMOND: Asset = asset!("/assets/museum/icons/explore_diamond.svg");
 pub const ICON_DOOR_ACTIVE: Asset = asset!("/assets/museum/icons/door_active.svg");
 pub const ICON_DOOR_IDLE: Asset = asset!("/assets/museum/icons/door_idle.svg");
@@ -24,7 +23,6 @@ pub const ICON_CLOSE: Asset = asset!("/assets/museum/icons/close.svg");
 pub const ICON_TOUR_ARROW: Asset = asset!("/assets/museum/icons/tour_arrow.svg");
 pub const ICON_PREV: Asset = asset!("/assets/museum/icons/prev.svg");
 pub const ICON_NEXT: Asset = asset!("/assets/museum/icons/next.svg");
-pub const ICON_LISTEN: Asset = asset!("/assets/museum/icons/listen.svg");
 
 // Minimaps
 pub const MINIMAP_HALL: Asset = asset!("/assets/museum/minimap/hall.svg");

@@ -29,7 +29,6 @@ pub use routing::Route;
 #[derive(Clone, Copy)]
 struct AppState {
     map_open: Signal<bool>,
-    audio_enabled: Signal<bool>,
     guided_tour: Signal<bool>,
 }
 
@@ -38,7 +37,6 @@ struct AppState {
 pub fn App() -> Element {
     let state = AppState {
         map_open: use_signal(|| false),
-        audio_enabled: use_signal(|| true),
         guided_tour: use_signal(|| false),
     };
     use_context_provider(|| state);
@@ -61,7 +59,6 @@ fn Hall() -> Element {
             breadcrumb: Cow::Borrowed(&*cat.hall.breadcrumb),
             current_exhibit_id: None,
             map_open: state.map_open,
-            audio_enabled: state.audio_enabled,
             on_back: move |()| {},
             on_home: move |()| {
                 state.guided_tour.set(false);
@@ -120,7 +117,6 @@ fn ExhibitRoom(id: String) -> Element {
             breadcrumb,
             current_exhibit_id: Some(&*exhibit.id),
             map_open: state.map_open,
-            audio_enabled: state.audio_enabled,
             on_back: move |()| {
                 state.guided_tour.set(false);
                 nav.push(Route::Hall {});
@@ -138,7 +134,6 @@ fn ExhibitRoom(id: String) -> Element {
             RoomView {
                 exhibit,
                 guided_tour: (state.guided_tour)(),
-                audio_enabled: (state.audio_enabled)(),
                 on_home: move |()| {
                     state.guided_tour.set(false);
                     nav.push(Route::Hall {});

@@ -1,13 +1,13 @@
-//! Interactive dialogue bar for Robert, the museum guide & audioguide.
+//! Interactive dialogue bar for Robert, the museum guide.
 
 use dioxus::prelude::*;
 
-use super::assets::{ICON_CLOSE, ICON_LISTEN, ICON_ROBERT_AVATAR, ICON_TOUR_ARROW};
+use super::assets::{ICON_CHAT, ICON_CLOSE, ICON_ROBERT_AVATAR, ICON_TOUR_ARROW};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RobertCtaKind {
     GuidedTour,
-    Listen,
+    Story,
 }
 
 #[component]
@@ -21,7 +21,7 @@ pub fn RobertBar(
 ) -> Element {
     let cta_icon = match cta_kind {
         RobertCtaKind::GuidedTour => ICON_TOUR_ARROW,
-        RobertCtaKind::Listen => ICON_LISTEN,
+        RobertCtaKind::Story => ICON_CHAT,
     };
 
     rsx! {
