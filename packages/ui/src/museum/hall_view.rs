@@ -174,16 +174,16 @@ pub fn HallView(
 
                 MuseumMinimap {
                     location: MinimapLocation::Hall,
-                    location_label: hall.minimap_label.as_str(),
+                    location_label: &*hall.minimap_label,
                     on_open_map,
                 }
             }
 
             if robert_open() {
                 RobertBar {
-                    role: hall.robert_role.as_str(),
-                    message: hall.robert_greeting.as_str(),
-                    cta_label: hall.robert_cta.as_str(),
+                    role: &*hall.robert_role,
+                    message: &*hall.robert_greeting,
+                    cta_label: &*hall.robert_cta,
                     cta_kind: RobertCtaKind::GuidedTour,
                     on_cta: move |()| on_start_tour.call(()),
                     on_close: move |()| robert_open.set(false),

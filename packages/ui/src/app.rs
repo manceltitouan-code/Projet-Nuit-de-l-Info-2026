@@ -1,6 +1,8 @@
 //! Shared application root: state, routes and pages used by every platform
 //! (web, desktop). Platform crates only launch [`App`].
 
+use std::borrow::Cow;
+
 use api::{catalog, WingKind};
 use dioxus::prelude::*;
 
@@ -56,7 +58,7 @@ fn Hall() -> Element {
     rsx! {
         MuseumShell {
             can_go_back: false,
-            breadcrumb: cat.hall.breadcrumb.clone(),
+            breadcrumb: Cow::Borrowed(&*cat.hall.breadcrumb),
             current_exhibit_id: None,
             map_open: state.map_open,
             audio_enabled: state.audio_enabled,
@@ -74,7 +76,7 @@ fn Hall() -> Element {
                     state.guided_tour.set(false);
                     if let Some(exhibit) = cat.first_in_wing(wing) {
                         nav.push(Route::ExhibitRoom {
-                            id: exhibit.id.clone(),
+                            id: exhibit.id.to_string(),
                         });
                     }
                 },
@@ -82,7 +84,7 @@ fn Hall() -> Element {
                     state.guided_tour.set(true);
                     if let Some(exhibit) = cat.first_in_wing(WingKind::Permanent) {
                         nav.push(Route::ExhibitRoom {
-                            id: exhibit.id.clone(),
+                            id: exhibit.id.to_string(),
                         });
                     }
                 },
@@ -109,14 +111,14 @@ fn ExhibitRoom(id: String) -> Element {
 
     let wing_prefix = cat
         .wing_info(exhibit.wing)
-        .map_or("EXPOSITION", |w| w.breadcrumb_prefix.as_str());
-    let breadcrumb = format!("{wing_prefix}  /  PIÈCE {}", exhibit.room_number);
+        .map_or("EXPOSITION", |w| &*w.breadcrumb_prefix);
+    let breadcrumb = Cow::Owned(format!("{wing_prefix}  /  PIÈCE {}", exhibit.room_number));
 
     rsx! {
         MuseumShell {
             can_go_back: true,
             breadcrumb,
-            current_exhibit_id: Some(exhibit.id.as_str()),
+            current_exhibit_id: Some(&*exhibit.id),
             map_open: state.map_open,
             audio_enabled: state.audio_enabled,
             on_back: move |()| {

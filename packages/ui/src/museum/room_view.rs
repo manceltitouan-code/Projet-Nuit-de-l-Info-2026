@@ -28,14 +28,14 @@ pub fn RoomView(
     let (prev_id, next_id) = cat.neighbors(exhibit);
     let wing_label = cat
         .wing_info(exhibit.wing)
-        .map_or("Galerie", |w| w.minimap_label.as_str());
+        .map_or("Galerie", |w| &*w.minimap_label);
 
     let mut inspect_open = use_signal(|| false);
     let mut robert_open = use_signal(|| true);
     let mut listening = use_signal(|| false);
 
     // Reset transient overlays when switching rooms
-    let current_id = exhibit.id.as_str();
+    let current_id = &*exhibit.id;
     let mut last_id = use_signal(|| current_id);
     if last_id() != current_id {
         last_id.set(current_id);
@@ -45,9 +45,9 @@ pub fn RoomView(
     }
 
     let robert_message = if listening() {
-        exhibit.robert_story.as_str()
+        &*exhibit.robert_story
     } else {
-        exhibit.robert_prompt.as_str()
+        &*exhibit.robert_prompt
     };
 
     let listen_label = if listening() {
@@ -65,7 +65,7 @@ pub fn RoomView(
             aria_label: "{exhibit.gallery_name} — {exhibit.title}",
 
             // Modular Scene Background
-            SceneBackdrop { scene_key: exhibit.scene_key.as_str() }
+            SceneBackdrop { scene_key: &*exhibit.scene_key }
 
             // Scene Badge (Top Left)
             div { class: "stage-badge stage-badge--left",
@@ -320,7 +320,7 @@ fn SceneBackdrop(scene_key: &'static str) -> Element {
 /// Exhibits added in `museum.json` without custom SVGs render a clean vector medallion automatically.
 #[component]
 fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
-    match exhibit.artifact_key.as_str() {
+    match &*exhibit.artifact_key {
         "james_webb" => rsx! {
             div { class: "artifact-stage", aria_hidden: "true",
                 div { class: "jwst-sunshield",

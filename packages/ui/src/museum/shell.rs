@@ -1,5 +1,7 @@
 //! Shared museum application shell (top bar, content slot, footer, and full map modal).
 
+use std::borrow::Cow;
+
 use api::{catalog, WingKind};
 use dioxus::prelude::*;
 
@@ -10,7 +12,7 @@ use super::assets::{
 #[component]
 pub fn MuseumShell(
     can_go_back: bool,
-    breadcrumb: String,
+    breadcrumb: Cow<'static, str>,
     current_exhibit_id: Option<&'static str>,
     mut map_open: Signal<bool>,
     mut audio_enabled: Signal<bool>,
@@ -178,14 +180,14 @@ pub fn MuseumShell(
                                         button {
                                             key: "{exhibit.id}",
                                             r#type: "button",
-                                            class: if current_exhibit_id == Some(exhibit.id.as_str()) {
+                                            class: if current_exhibit_id == Some(&*exhibit.id) {
                                                 "map-modal__item map-modal__item--current"
                                             } else {
                                                 "map-modal__item"
                                             },
                                             onclick: move |_| {
                                                 map_open.set(false);
-                                                on_select_exhibit.call(exhibit.id.as_str());
+                                                on_select_exhibit.call(&*exhibit.id);
                                             },
                                             span { "Pièce {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",
@@ -207,14 +209,14 @@ pub fn MuseumShell(
                                         button {
                                             key: "{exhibit.id}",
                                             r#type: "button",
-                                            class: if current_exhibit_id == Some(exhibit.id.as_str()) {
+                                            class: if current_exhibit_id == Some(&*exhibit.id) {
                                                 "map-modal__item map-modal__item--current"
                                             } else {
                                                 "map-modal__item"
                                             },
                                             onclick: move |_| {
                                                 map_open.set(false);
-                                                on_select_exhibit.call(exhibit.id.as_str());
+                                                on_select_exhibit.call(&*exhibit.id);
                                             },
                                             span { "Pièce {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",

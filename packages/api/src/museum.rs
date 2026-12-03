@@ -43,44 +43,44 @@ pub enum Era {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HallContent {
-    pub scene_number: String,
-    pub scene_title: String,
-    pub breadcrumb: String,
-    pub wings_heading: String,
-    pub minimap_label: String,
-    pub robert_role: String,
-    pub robert_greeting: String,
-    pub robert_cta: String,
+    pub scene_number: Box<str>,
+    pub scene_title: Box<str>,
+    pub breadcrumb: Box<str>,
+    pub wings_heading: Box<str>,
+    pub minimap_label: Box<str>,
+    pub robert_role: Box<str>,
+    pub robert_greeting: Box<str>,
+    pub robert_cta: Box<str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WingInfo {
     pub id: WingKind,
-    pub number: String,
-    pub title: String,
-    pub minimap_label: String,
-    pub breadcrumb_prefix: String,
-    pub description: String,
+    pub number: Box<str>,
+    pub title: Box<str>,
+    pub minimap_label: Box<str>,
+    pub breadcrumb_prefix: Box<str>,
+    pub description: Box<str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Exhibit {
-    pub id: String,
+    pub id: Box<str>,
     pub wing: WingKind,
-    pub room_number: String,
-    pub scene_number: String,
-    pub gallery_name: String,
-    pub section_subtitle: String,
+    pub room_number: Box<str>,
+    pub scene_number: Box<str>,
+    pub gallery_name: Box<str>,
+    pub section_subtitle: Box<str>,
     pub year: u16,
-    pub category: String,
-    pub title: String,
-    pub summary: String,
-    pub examine_label: String,
-    pub details: Vec<String>,
-    pub robert_prompt: String,
-    pub robert_story: String,
-    pub scene_key: String,
-    pub artifact_key: String,
+    pub category: Box<str>,
+    pub title: Box<str>,
+    pub summary: Box<str>,
+    pub examine_label: Box<str>,
+    pub details: Box<[Box<str>]>,
+    pub robert_prompt: Box<str>,
+    pub robert_story: Box<str>,
+    pub scene_key: Box<str>,
+    pub artifact_key: Box<str>,
 }
 
 impl Exhibit {
@@ -102,11 +102,11 @@ impl Exhibit {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MuseumCatalog {
-    pub museum_name: String,
-    pub period_label: String,
+    pub museum_name: Box<str>,
+    pub period_label: Box<str>,
     pub hall: HallContent,
-    pub wings: Vec<WingInfo>,
-    pub exhibits: Vec<Exhibit>,
+    pub wings: Box<[WingInfo]>,
+    pub exhibits: Box<[Exhibit]>,
 }
 
 impl MuseumCatalog {
@@ -115,7 +115,7 @@ impl MuseumCatalog {
     }
 
     pub fn exhibit_by_id(&self, id: &str) -> Option<&Exhibit> {
-        self.exhibits.iter().find(|e| e.id == id)
+        self.exhibits.iter().find(|e| &*e.id == id)
     }
 
     pub fn exhibits_in_wing(&self, wing: WingKind) -> impl Iterator<Item = &Exhibit> {
@@ -132,10 +132,10 @@ impl MuseumCatalog {
         let mut iter = self.exhibits.iter().filter(|e| e.wing == exhibit.wing);
         while let Some(item) = iter.next() {
             if item.id == exhibit.id {
-                let next = iter.next().map(|e| e.id.as_str());
+                let next = iter.next().map(|e| &*e.id);
                 return (prev, next);
             }
-            prev = Some(item.id.as_str());
+            prev = Some(&*item.id);
         }
         (None, None)
     }
@@ -169,7 +169,7 @@ mod tests {
         let cat = catalog();
         let mut ids = HashSet::new();
         for e in &cat.exhibits {
-            assert!(ids.insert(e.id.as_str()), "duplicate exhibit id: {}", e.id);
+            assert!(ids.insert(&*e.id), "duplicate exhibit id: {}", e.id);
             assert!(
                 (2006..=2046).contains(&e.year),
                 "year out of range for {}: {}",
@@ -185,7 +185,7 @@ mod tests {
     fn neighbors_are_consistent_within_wing() {
         let cat = catalog();
         for wing in [WingKind::Permanent, WingKind::Temporary] {
-            let ids: Vec<&str> = cat.exhibits_in_wing(wing).map(|e| e.id.as_str()).collect();
+            let ids: Vec<&str> = cat.exhibits_in_wing(wing).map(|e| &*e.id).collect();
             for (i, e) in cat.exhibits_in_wing(wing).enumerate() {
                 let (prev, next) = cat.neighbors(e);
                 assert_eq!(prev, i.checked_sub(1).map(|j| ids[j]), "prev of {}", e.id);
