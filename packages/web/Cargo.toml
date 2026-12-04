@@ -13,8 +13,9 @@ workspace = true
 dioxus = { workspace = true, features = ["fullstack"] }
 ui = { workspace = true }
 api = { workspace = true }
+tokio = { version = "1", optional = true, default-features = false, features = ["rt", "net", "sync", "time"] }
 
 [features]
 default = ["web"]
 web = ["dioxus/web"]
-server = ["dioxus/server", "ui/server", "api/server"]
+server = ["dioxus/server", "ui/server", "api/server", "dep:tokio"]

@@ -200,6 +200,7 @@ a:focus-visible {
     background-color: var(--bg-stage);
     overflow: hidden;
     user-select: none;
+    contain: layout style paint;
 }
 
 .stage-architecture {
@@ -208,6 +209,7 @@ a:focus-visible {
     width: 100%;
     height: 100%;
     pointer-events: none;
+    contain: layout style paint;
 }
 
 .stage-layer {
@@ -925,17 +927,6 @@ a:focus-visible {
     width: 100%;
     height: 100%;
     display: block;
-}
-
-.minimap-card__temp-dot {
-    position: absolute;
-    right: 17px;
-    top: 26px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: #3b82c4;
-    border: 2px solid #ffffff;
 }
 
 .minimap-card__legend {

@@ -56,7 +56,7 @@ fn Hall() -> Element {
     rsx! {
         MuseumShell {
             can_go_back: false,
-            breadcrumb: Cow::Borrowed(&*cat.hall.breadcrumb),
+            breadcrumb: Cow::Borrowed(cat.hall.breadcrumb),
             current_exhibit_id: None,
             map_open: state.map_open,
             on_back: move |()| {},
@@ -108,14 +108,14 @@ fn ExhibitRoom(id: String) -> Element {
 
     let wing_prefix = cat
         .wing_info(exhibit.wing)
-        .map_or("EXPOSITION", |w| &*w.breadcrumb_prefix);
+        .map_or("EXPOSITION", |w| w.breadcrumb_prefix);
     let breadcrumb = Cow::Owned(format!("{wing_prefix}  /  PIÈCE {}", exhibit.room_number));
 
     rsx! {
         MuseumShell {
             can_go_back: true,
             breadcrumb,
-            current_exhibit_id: Some(&*exhibit.id),
+            current_exhibit_id: Some(exhibit.id),
             map_open: state.map_open,
             on_back: move |()| {
                 state.guided_tour.set(false);

@@ -1,32 +1,25 @@
-//! Modular, data-driven museum domain model and static catalog.
+//! Modular, data-driven museum domain model and compile-time static catalog.
 //!
 //! To add a new event/exhibit to the museum, append an entry to
-//! `packages/api/data/museum.json` — no UI code changes required.
+//! `packages/api/data/museum.json` — `build.rs` compiles it into read-only
+//! `&'static` data in `.rodata` with zero runtime parsing and zero heap
+//! allocations across web (WASM), desktop, and server targets.
 
-use serde::{Deserialize, Serialize};
-use std::sync::OnceLock;
+use serde::Serialize;
 
 /// Year boundary separating historical events (2006–2026) from prospective fiction (2027–2046).
 pub const PROSPECTIVE_START_YEAR: u16 = 2027;
 
-/// Embedded museum catalog JSON (bundled at compile time for zero runtime disk/network I/O).
-const CATALOG_JSON: &str = include_str!("../data/museum.json");
+include!(concat!(env!("OUT_DIR"), "/catalog_data.rs"));
 
-static CATALOG: OnceLock<MuseumCatalog> = OnceLock::new();
-
-/// Returns a `&'static` reference to the parsed museum catalog.
-/// Parsed once and shared without cloning across web, desktop, and server views.
-#[expect(
-    clippy::expect_used,
-    reason = "catalog is embedded at compile time and validated by a unit test"
-)]
-pub fn catalog() -> &'static MuseumCatalog {
-    CATALOG.get_or_init(|| {
-        serde_json::from_str(CATALOG_JSON).expect("embedded museum.json must be valid JSON")
-    })
+/// Returns a `&'static` reference to the compile-time museum catalog.
+/// Zero heap allocation, zero runtime JSON parsing, shared across all targets.
+#[inline]
+pub const fn catalog() -> &'static MuseumCatalog {
+    &CATALOG
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum WingKind {
     Permanent,
@@ -41,16 +34,16 @@ pub enum Era {
     Prospective,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct HallContent {
-    pub scene_number: Box<str>,
-    pub scene_title: Box<str>,
-    pub breadcrumb: Box<str>,
-    pub wings_heading: Box<str>,
-    pub minimap_label: Box<str>,
-    pub robert_role: Box<str>,
-    pub robert_greeting: Box<str>,
-    pub robert_cta: Box<str>,
+    pub scene_number: &'static str,
+    pub scene_title: &'static str,
+    pub breadcrumb: &'static str,
+    pub wings_heading: &'static str,
+    pub minimap_label: &'static str,
+    pub robert_role: &'static str,
+    pub robert_greeting: &'static str,
+    pub robert_cta: &'static str,
 }
 
 /// Texts that only make sense in the terminal (`curl`) version.
@@ -61,34 +54,34 @@ pub struct TerminalContent {
     pub robert_greeting: Box<str>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct WingInfo {
     pub id: WingKind,
-    pub number: Box<str>,
-    pub title: Box<str>,
-    pub minimap_label: Box<str>,
-    pub breadcrumb_prefix: Box<str>,
-    pub description: Box<str>,
+    pub number: &'static str,
+    pub title: &'static str,
+    pub minimap_label: &'static str,
+    pub breadcrumb_prefix: &'static str,
+    pub description: &'static str,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct Exhibit {
-    pub id: Box<str>,
+    pub id: &'static str,
     pub wing: WingKind,
-    pub room_number: Box<str>,
-    pub scene_number: Box<str>,
-    pub gallery_name: Box<str>,
-    pub section_subtitle: Box<str>,
+    pub room_number: &'static str,
+    pub scene_number: &'static str,
+    pub gallery_name: &'static str,
+    pub section_subtitle: &'static str,
     pub year: u16,
-    pub category: Box<str>,
-    pub title: Box<str>,
-    pub summary: Box<str>,
-    pub examine_label: Box<str>,
-    pub details: Box<[Box<str>]>,
-    pub robert_prompt: Box<str>,
-    pub robert_story: Box<str>,
-    pub scene_key: Box<str>,
-    pub artifact_key: Box<str>,
+    pub category: &'static str,
+    pub title: &'static str,
+    pub summary: &'static str,
+    pub examine_label: &'static str,
+    pub details: &'static [&'static str],
+    pub robert_prompt: &'static str,
+    pub robert_story: &'static str,
+    pub scene_key: &'static str,
+    pub artifact_key: &'static str,
 }
 
 impl Exhibit {
@@ -108,14 +101,14 @@ impl Exhibit {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct MuseumCatalog {
-    pub museum_name: Box<str>,
-    pub period_label: Box<str>,
+    pub museum_name: &'static str,
+    pub period_label: &'static str,
     pub hall: HallContent,
     pub terminal: TerminalContent,
-    pub wings: Box<[WingInfo]>,
-    pub exhibits: Box<[Exhibit]>,
+    pub wings: &'static [WingInfo],
+    pub exhibits: &'static [Exhibit],
 }
 
 impl MuseumCatalog {
@@ -124,7 +117,7 @@ impl MuseumCatalog {
     }
 
     pub fn exhibit_by_id(&self, id: &str) -> Option<&Exhibit> {
-        self.exhibits.iter().find(|e| &*e.id == id)
+        self.exhibits.iter().find(|e| e.id == id)
     }
 
     pub fn exhibits_in_wing(&self, wing: WingKind) -> impl Iterator<Item = &Exhibit> {
@@ -136,15 +129,15 @@ impl MuseumCatalog {
     }
 
     /// Returns `(previous, next)` exhibit IDs within the same wing for room navigation.
-    pub fn neighbors<'a>(&'a self, exhibit: &Exhibit) -> (Option<&'a str>, Option<&'a str>) {
-        let mut prev: Option<&'a str> = None;
+    pub fn neighbors(&self, exhibit: &Exhibit) -> (Option<&'static str>, Option<&'static str>) {
+        let mut prev: Option<&'static str> = None;
         let mut iter = self.exhibits.iter().filter(|e| e.wing == exhibit.wing);
         while let Some(item) = iter.next() {
             if item.id == exhibit.id {
-                let next = iter.next().map(|e| &*e.id);
+                let next = iter.next().map(|e| e.id);
                 return (prev, next);
             }
-            prev = Some(&*item.id);
+            prev = Some(item.id);
         }
         (None, None)
     }
@@ -157,17 +150,31 @@ mod tests {
     #[test]
     fn catalog_loads_and_classifies_eras() {
         let cat = catalog();
-        assert!(!cat.exhibits.is_empty());
+        assert_ne!(cat.exhibits, []);
 
-        let jwst = cat.exhibit_by_id("james-webb").expect("james-webb exhibit");
-        assert_eq!(jwst.era(), Era::Past);
-        assert_eq!(jwst.wing, WingKind::Permanent);
+        for e in cat.exhibits {
+            let expected = if e.year >= PROSPECTIVE_START_YEAR {
+                Era::Prospective
+            } else {
+                Era::Past
+            };
+            assert_eq!(e.era(), expected, "era of {}", e.id);
+            assert_eq!(
+                e.is_prospective(),
+                expected == Era::Prospective,
+                "is_prospective of {}",
+                e.id
+            );
+        }
 
-        let future = cat
-            .exhibit_by_id("agents-ia-autonomes-2028")
-            .expect("prospective exhibit");
-        assert_eq!(future.era(), Era::Prospective);
-        assert!(future.is_prospective());
+        assert!(
+            cat.exhibits.iter().any(|e| e.era() == Era::Past),
+            "catalog has no past exhibit"
+        );
+        assert!(
+            cat.exhibits.iter().any(Exhibit::is_prospective),
+            "catalog has no prospective exhibit (2027+)"
+        );
     }
 
     #[test]
@@ -176,8 +183,8 @@ mod tests {
 
         let cat = catalog();
         let mut ids = HashSet::new();
-        for e in &cat.exhibits {
-            assert!(ids.insert(&*e.id), "duplicate exhibit id: {}", e.id);
+        for e in cat.exhibits {
+            assert!(ids.insert(e.id), "duplicate exhibit id: {}", e.id);
             assert!(
                 (2006..=2046).contains(&e.year),
                 "year out of range for {}: {}",
@@ -193,7 +200,7 @@ mod tests {
     fn neighbors_are_consistent_within_wing() {
         let cat = catalog();
         for wing in [WingKind::Permanent, WingKind::Temporary] {
-            let ids: Vec<&str> = cat.exhibits_in_wing(wing).map(|e| &*e.id).collect();
+            let ids: Vec<&str> = cat.exhibits_in_wing(wing).map(|e| e.id).collect();
             for (i, e) in cat.exhibits_in_wing(wing).enumerate() {
                 let (prev, next) = cat.neighbors(e);
                 assert_eq!(prev, i.checked_sub(1).map(|j| ids[j]), "prev of {}", e.id);

@@ -1,12 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="614" height="267.6" viewBox="0 0 614 267.6" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="central-alcove">
-<path id="Vector" d="M0 267V90C0 -27 614 -27 614 90V267H0Z" fill="#273F37"/>
-<path id="Vector_2" d="M16 267V92C16 -6 598 -6 598 92V267H16Z" fill="#122A29" stroke-width="1.2" stroke="#877B52"/>
-<path id="Vector_3" d="M25 265V96C25 9 589 9 589 96V265" stroke-width="5" stroke="#3D5141"/>
-<path id="Vector_4" d="M34 263V99C34 24 580 24 580 99V263" stroke-width="0.7" stroke="#857A52"/>
-<path id="Vector_5" d="M34 256H580V267H34V256Z" fill="#1B322E"/>
-<path id="Vector_6" d="M34 256H580" stroke-width="0.8" stroke="#536044"/>
-<path id="Vector_7" d="M262 15L272 1H342L352 15M277 12L282 5H332L337 12" stroke="#655F43"/>
-<path id="Vector_8" d="M307 0L311 6L307 12L303 6L307 0Z" fill="#8B8057"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="614" height="267.6" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 614 267.6"><path fill="#273f37" d="M0 267V90C0-27 614-27 614 90v177z"/><path fill="#122a29" stroke="#877b52" stroke-width="1.2" d="M16 267V92c0-98 582-98 582 0v175z"/><path stroke="#3d5141" stroke-width="5" d="M25 265V96c0-87 564-87 564 0v169"/><path stroke="#857a52" stroke-width=".7" d="M34 263V99c0-75 546-75 546 0v164"/><path fill="#1b322e" d="M34 256h546v11H34z"/><path stroke="#536044" stroke-width=".8" d="M34 256h546"/><path stroke="#655f43" d="m262 15 10-14h70l10 14m-75-3 5-7h50l5 7"/><path fill="#8b8057" d="m307 0 4 6-4 6-4-6z"/></svg>

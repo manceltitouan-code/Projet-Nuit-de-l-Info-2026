@@ -1,12 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="142" height="87" viewBox="0 0 142 87" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="left-bench">
-<path id="Vector" d="M6 71L112 65L142 79L27 87L6 71Z" fill="#263D33"/>
-<path id="Vector_2" d="M18 34H26V70H18V34ZM109 34H117V70H109V34Z" fill="#A28A60"/>
-<path id="Vector_3" d="M10 0H122V27H10V0Z" fill="#6D7961"/>
-<path id="Vector_4" d="M10 0H122V4H10V0Z" fill="#9A9D7A"/>
-<path id="Vector_5" d="M16 8H20V46H16V8ZM112 8H116V46H112V8Z" fill="#A69569"/>
-<path id="Vector_6" d="M10 31H122L134 44H0L10 31Z" fill="#A9AA86"/>
-<path id="Vector_7" d="M0 44H134V53H0V44Z" fill="#526751"/>
-<path id="Vector_8" d="M12 53H21V76H12V53ZM115 53H124V76H115V53Z" fill="#1E382F"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="142" height="87" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 142 87"><path fill="#263d33" d="m6 71 106-6 30 14-115 8z"/><path fill="#a28a60" d="M18 34h8v36h-8zm91 0h8v36h-8z"/><path fill="#6d7961" d="M10 0h112v27H10z"/><path fill="#9a9d7a" d="M10 0h112v4H10z"/><path fill="#a69569" d="M16 8h4v38h-4zm96 0h4v38h-4z"/><path fill="#a9aa86" d="M10 31h112l12 13H0z"/><path fill="#526751" d="M0 44h134v9H0z"/><path fill="#1e382f" d="M12 53h9v23h-9zm103 0h9v23h-9z"/></svg>

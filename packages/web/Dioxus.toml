@@ -4,3 +4,4 @@ default_platform = "web"
 
 [web.wasm_opt]
 level = "z"
+debug = false

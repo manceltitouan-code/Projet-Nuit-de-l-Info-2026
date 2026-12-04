@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Plan du mus&#195;&#169;e">
-<path id="Vector" d="M9.375 3.75L5.625 2.5L1.875 3.75V12.5L5.625 11.25M5.625 2.5V11.25M5.625 11.25L9.375 12.5L13.125 11.25V2.5L9.375 3.75M9.375 3.75V12.5" stroke-width="1.03125" stroke-linecap="round" stroke-linejoin="round" stroke="#F8F2E4"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 15 15"><path stroke="#f8f2e4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.03" d="M9.38 3.75 5.62 2.5 1.88 3.75v8.75l3.75-1.25m0-8.75v8.75m0 0 3.75 1.25 3.74-1.25V2.5L9.39 3.75m0 0v8.75"/></svg>

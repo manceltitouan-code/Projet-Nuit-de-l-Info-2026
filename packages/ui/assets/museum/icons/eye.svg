@@ -1,5 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="Examiner la pi&#195;&#168;ce">
-<path id="Vector" d="M1.77083 8.5C1.77083 8.5 4.25 4.60417 8.5 4.60417C12.75 4.60417 15.2292 8.5 15.2292 8.5C15.2292 8.5 12.75 12.3958 8.5 12.3958C4.25 12.3958 1.77083 8.5 1.77083 8.5ZM10.625 8.5C10.625 9.06359 10.4011 9.60409 10.0026 10.0026C9.60409 10.4011 9.06358 10.625 8.5 10.625C7.93641 10.625 7.39591 10.4011 6.9974 10.0026C6.59888 9.60409 6.375 9.06359 6.375 8.5C6.375 7.93642 6.59888 7.39591 6.9974 6.9974C7.39591 6.59888 7.93641 6.375 8.5 6.375C9.06358 6.375 9.60409 6.59888 10.0026 6.9974C10.4011 7.39591 10.625 7.93642 10.625 8.5Z" stroke-width="1.16875" stroke-linecap="round" stroke-linejoin="round" stroke="#132422"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 17 17"><path stroke="#132422" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.17" d="M1.77 8.5S4.25 4.6 8.5 4.6s6.73 3.9 6.73 3.9-2.48 3.9-6.73 3.9-6.73-3.9-6.73-3.9m8.86 0a2.13 2.13 0 1 1-4.26 0 2.13 2.13 0 0 1 4.26 0"/></svg>

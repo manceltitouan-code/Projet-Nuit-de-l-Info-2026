@@ -1,7 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1032" height="52" viewBox="0 0 1032 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="wall-accents">
-<path id="Vector" d="M8 13H16V52H8V13ZM1016 13H1024V52H1016V13Z" fill="#A8996B"/>
-<path id="Vector_2" d="M0 12L12 0L24 12V33L12 45L0 33V12ZM1008 12L1020 0L1032 12V33L1020 45L1008 33V12Z" fill="#DED5AC"/>
-<path id="Vector_3" d="M12 2V43M1 13H23M1 33H23M1020 2V43M1009 13H1031M1009 33H1031" stroke-width="2" stroke="#9F9265"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1032" height="52" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 1032 52"><path fill="#a8996b" d="M8 13h8v39H8zm1008 0h8v39h-8z"/><path fill="#ded5ac" d="M0 12 12 0l12 12v21L12 45 0 33zm1008 0 12-12 12 12v21l-12 12-12-12z"/><path stroke="#9f9265" stroke-width="2" d="M12 2v41M1 13h22M1 33h22m997-31v41m-11-30h22m-22 20h22"/></svg>

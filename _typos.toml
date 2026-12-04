@@ -13,3 +13,6 @@ extend-ignore-re = ['"[^"\n]*"']
 [default.extend-words]
 # French words used in comments
 mesures = "mesures"
+mesure = "mesure"
+restes = "restes"
+limite = "limite"

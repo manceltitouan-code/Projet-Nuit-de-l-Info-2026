@@ -1,5 +1,22 @@
 { pkgs, ... }:
 
+let
+  webDir = "target/dx/web/release/web";
+  desktopDir = "target/dx/desktop/release";
+
+  # Sélectionne le wasm le plus récent dans $wasm, ou échoue s'il est absent.
+  findWasm = ''
+    wasm=$(ls -t ${webDir}/public/assets/web_bg-*.wasm 2>/dev/null | head -n 1)
+    if [ -z "$wasm" ]; then
+      echo "absent : lance build"
+      exit 1
+    fi
+    wasm_count=$(ls ${webDir}/public/assets/web_bg-*.wasm | wc -l)
+    if [ "$wasm_count" -gt 1 ]; then
+      echo "ATTENTION : $wasm_count fichiers wasm (anciens builds) : lance clean puis build"
+    fi
+  '';
+in
 {
   languages.rust = {
     enable = true;
@@ -7,6 +24,8 @@
     targets = [ "wasm32-unknown-unknown" ];
     components = [ "rustc" "cargo" "clippy" "rustfmt" "rust-analyzer" ];
   };
+
+  env.RUST_BACKTRACE = "1";
 
   packages = with pkgs; [
     dioxus-cli # fournit `dx`
@@ -19,7 +38,13 @@
     gtk3
     libsoup_3
     xdotool
+    # qualité et analyse de taille
     cargo-deny
+    cargo-bloat
+    cargo-machete
+    twiggy
+    ripgrep
+    svgo
   ];
 
   git-hooks.hooks = {
@@ -31,6 +56,14 @@
     end-of-file-fixer.enable = true;
     trim-trailing-whitespace.enable = true;
     detect-private-keys.enable = true;
+
+    svg-viewbox = {
+      enable = true;
+      name = "svg viewBox";
+      entry = "svg-check";
+      files = "\\.svg$";
+      pass_filenames = false;
+    };
 
     # push : lent
     clippy = {
@@ -62,80 +95,183 @@
   };
 
   scripts = {
-    # ---------- Lancement ----------
-    web.exec = "dx serve --package web";
-    desktop.exec = "dx serve --package desktop";
-    web-run.exec = "dx run --release --package web";
-    desktop-run.exec = "dx run --release --package desktop";
-
-    # ---------- Build release ----------
-    build-web.exec = "dx build --release --package web";
-    build-desktop.exec = "dx build --release --package desktop";
-    build-all.exec = ''
-      set -e
-      echo "Building Web"
-      dx build --release --package web
-      echo "Building Desktop"
-      dx build --release --package desktop
-    '';
+    # ---------- Développer ----------
+    web.exec = ''dx serve --package web "$@"'';
+    desktop.exec = ''dx serve --package desktop "$@"'';
+    tests.exec = ''cargo test --workspace "$@"'';
 
     # ---------- Qualité ----------
-    fmt-all.exec = "cargo fmt --all";
-    lint.exec = "cargo clippy --workspace --all-targets -- -D warnings";
-    test-all.exec = "cargo test --workspace";
-    deny.exec = "cargo deny check";
     check.exec = ''
       set -e
       cargo fmt --all -- --check
       cargo clippy --workspace --all-targets -- -D warnings
       cargo test --workspace
       cargo deny check
+      cargo machete
+      svg-check
     '';
+
     fix.exec = ''
       cargo fmt --all
       cargo clippy --workspace --all-targets --fix --allow-dirty --allow-staged
     '';
 
-    # ---------- Nettoyage ----------
-    clean-all.exec = "rm -rf target";
-    clean-dx.exec = "rm -rf target/dx target/wasm-release target/server-release target/desktop-release";
-
-    # ---------- Mesures (défis 1 et 2) ----------
-    sizes.exec = ''
-      web_dir=target/dx/web/release/web
-      desktop_dir=target/dx/desktop/release
-
-      echo "== Web : fichiers statiques (public) =="
-      if [ -d "$web_dir/public" ]; then
-        find "$web_dir/public" -type f -printf '%s %P\n' | sort -rn | numfmt --to=iec --field=1
-        echo "Total brut : $(du -sh "$web_dir/public" | cut -f1)"
-        echo "Total gzip : $(tar -cz -C "$web_dir/public" . | wc -c | numfmt --to=iec)"
-      else
-        echo "absent : lance build-web"
+    # Utilisé par le hook de commit et par `check`.
+    svg-check.exec = ''
+      missing=$(rg --files-without-match viewBox packages/ui/assets -g '*.svg' || true)
+      if [ -n "$missing" ]; then
+        echo "FAIL : SVG sans viewBox :"
+        echo "$missing"
+        exit 1
       fi
+      echo "OK   : tous les SVG ont un viewBox"
+    '';
 
-      echo
-      echo "== Web : binaire serveur =="
-      if [ -d "$web_dir" ]; then
-        find "$web_dir" -maxdepth 1 -type f -printf '%s %P\n' | sort -rn | numfmt --to=iec --field=1
-      else
-        echo "absent : lance build-web"
-      fi
+    # Optimise les SVG puis vérifie.
+    svg.exec = ''
+      set -e
+      svgo -r -f packages/ui/assets/museum --config svgo.config.mjs --final-newline
+      svg-check
+    '';
 
-      echo
-      echo "== Desktop : fichiers > 100 Ko =="
-      if [ -d "$desktop_dir" ]; then
-        find "$desktop_dir" -type f -size +100k -printf '%s %P\n' | sort -rn | numfmt --to=iec --field=1
-        echo "Total : $(du -sh "$desktop_dir" | cut -f1)"
+    # ---------- Builder ----------
+    build.exec = ''
+      target=$1
+      [ -n "$target" ] || target=web
+      case "$target" in
+        web) dx build --release --package web ;;
+        desktop) dx build --release --package desktop ;;
+        all)
+          dx build --release --package web
+          dx build --release --package desktop
+          ;;
+        *)
+          echo "usage : build [web|desktop|all]"
+          exit 1
+          ;;
+      esac
+    '';
+
+    # `clean` : bundles dx (garde les caches). `clean all` : tout le dossier target.
+    clean.exec = ''
+      if [ "$1" = "all" ]; then
+        rm -rf target
       else
-        echo "absent : lance build-desktop"
+        rm -rf target/dx
       fi
     '';
-    curl-home.exec = "curl -sL --max-time 10 http://127.0.0.1:8080/";
-    curl-path.exec = ''curl -sL --max-time 10 "http://127.0.0.1:8080/$1"'';
+
+    # ---------- Poids des binaires ----------
+    # Rapport + verdict. Seuils en Ko : WASM_MAX_KB=600 sizes
+    sizes.exec = ''
+      ${findWasm}
+      pub="${webDir}/public"
+
+      wasm_max=$WASM_MAX_KB
+      [ -n "$wasm_max" ] || wasm_max=650
+      gz_max=$GZIP_MAX_KB
+      [ -n "$gz_max" ] || gz_max=300
+      srv_max=$SERVER_MAX_KB
+      [ -n "$srv_max" ] || srv_max=3500
+
+      echo "== Web : plus gros fichiers statiques =="
+      find "$pub" -type f -printf '%s %P\n' | sort -rn | head -n 8 | numfmt --to=iec --field=1
+      echo
+      if [ -d "${desktopDir}" ]; then
+        echo "== Desktop : fichiers > 100 Ko =="
+        find "${desktopDir}" -type f -size +100k -printf '%s %P\n' | sort -rn | numfmt --to=iec --field=1
+        echo
+      fi
+
+      wasm_kb=$(( $(stat -c %s "$wasm") / 1024 ))
+      gz_kb=$(( $(tar -cz -C "$pub" . | wc -c) / 1024 ))
+      srv_kb=$(( $(stat -c %s "${webDir}/server") / 1024 ))
+
+      fail=0
+      verdict() {
+        if [ "$2" -le "$3" ]; then
+          echo "OK   $1 : $2 Ko (max $3)"
+        else
+          echo "FAIL $1 : $2 Ko (max $3)"
+          fail=1
+        fi
+      }
+      echo "== Budgets =="
+      verdict "wasm         " "$wasm_kb" "$wasm_max"
+      verdict "statique gzip" "$gz_kb" "$gz_max"
+      verdict "serveur      " "$srv_kb" "$srv_max"
+
+      if twiggy top -n 100000 "$wasm" | grep -q "custom section '.debug"; then
+        echo "FAIL debug    : sections .debug_* dans le wasm (vérifie strip dans [profile.wasm-release])"
+        fail=1
+      else
+        echo "OK   debug    : aucune section de debug dans le wasm"
+      fi
+      exit $fail
+    '';
+
+    # Pourquoi ça pèse : why wasm | server | desktop | deps
+    why.exec = ''
+      target=$1
+      [ -n "$target" ] || target=wasm
+      case "$target" in
+        wasm)
+          ${findWasm}
+          twiggy top -n 25 "$wasm"
+          echo
+          echo "Les entrées code[N] / data[N] sont anonymes (noms retirés par la release)."
+          echo "Leviers : features Dioxus, dépendances (why deps), opt-level, données embarquées."
+          ;;
+        server)
+          cargo bloat --profile server-release -p web --features server --crates -n 20
+          ;;
+        desktop)
+          cargo bloat --profile desktop-release -p desktop --crates -n 20
+          ;;
+        deps)
+          cargo tree -p web --depth 1
+          echo
+          echo "== Doublons de versions =="
+          cargo tree --workspace --duplicates
+          ;;
+        *)
+          echo "usage : why [wasm|server|desktop|deps]"
+          exit 1
+          ;;
+      esac
+    '';
+
+    # Build de référence : nettoie, reconstruit le web, vérifie les budgets.
+    ship.exec = ''
+      set -e
+      clean
+      build web
+      sizes
+    '';
+
+    # ---------- Défis 1 et 4 ----------
+    # Mémoire du serveur (RSS en Ko, limite : 300 Mo).
+    ram.exec = ''
+      pids=$(pgrep -x server; pgrep -x web)
+      if [ -z "$pids" ]; then
+        echo "Aucun serveur lancé. Build puis lance : cd ${webDir} && ./server"
+        exit 1
+      fi
+      list=$(echo $pids | tr ' ' ',')
+      ps -o pid,rss,cmd -p "$list"
+      ps -o rss= -p "$list" | awk '{s+=$1} END {printf "Total RSS : %.1f Mo (limite 300)\n", s/1024}'
+    '';
+    # Test terminal : term, term rooms, term quiz/1 ...
+    term.exec = ''
+      path=$(echo "$1" | sed 's|^/||')
+      curl -sL --max-time 10 "http://127.0.0.1:8080/$path"
+    '';
   };
 
   enterShell = ''
-    echo "Commandes : web | desktop | check | fix | lint | fmt-all | build-all | sizes"
+    echo "Dev     : web | desktop | tests | check | fix"
+    echo "Build   : build [web|desktop|all] | ship | clean [all]"
+    echo "Poids   : sizes | why [wasm|server|desktop|deps]"
+    echo "Divers  : svg | term [chemin] | ram"
   '';
 }
