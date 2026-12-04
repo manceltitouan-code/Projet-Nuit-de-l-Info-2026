@@ -3,7 +3,7 @@
 use api::WingKind;
 use dioxus::prelude::*;
 
-use super::assets::{ICON_MAP_SMALL, MINIMAP_HALL, MINIMAP_PERMANENT};
+use super::assets::{ICON_MAP_SMALL, MINIMAP_HALL, MINIMAP_PERMANENT, MINIMAP_TEMPORARY};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MinimapLocation {
@@ -18,8 +18,9 @@ pub fn MuseumMinimap(
     on_open_map: EventHandler<()>,
 ) -> Element {
     let map_svg = match location {
-        MinimapLocation::Hall | MinimapLocation::Wing(WingKind::Temporary) => MINIMAP_HALL,
+        MinimapLocation::Hall => MINIMAP_HALL,
         MinimapLocation::Wing(WingKind::Permanent) => MINIMAP_PERMANENT,
+        MinimapLocation::Wing(WingKind::Temporary) => MINIMAP_TEMPORARY,
     };
 
     rsx! {
@@ -46,9 +47,6 @@ pub fn MuseumMinimap(
                         alt: "Plan schématique des ailes du musée",
                         width: "98",
                         height: "61",
-                    }
-                    if matches!(location, MinimapLocation::Wing(WingKind::Temporary)) {
-                        span { class: "minimap-card__temp-dot", aria_hidden: "true" }
                     }
                 }
                 div { class: "minimap-card__legend",

@@ -927,17 +927,6 @@ a:focus-visible {
     display: block;
 }
 
-.minimap-card__temp-dot {
-    position: absolute;
-    right: 17px;
-    top: 26px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: #3b82c4;
-    border: 2px solid #ffffff;
-}
-
 .minimap-card__legend {
     flex: 1 1 0;
     min-width: 0;

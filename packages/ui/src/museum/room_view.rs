@@ -7,7 +7,7 @@ use api::{catalog, Exhibit};
 use dioxus::prelude::*;
 
 use super::assets::{
-    ICON_CHAT, ICON_CLOSE, ICON_EXPLORE_DIAMOND, ICON_EYE, ICON_NEXT, ICON_PREV,
+    artifact_asset, ICON_CHAT, ICON_CLOSE, ICON_EXPLORE_DIAMOND, ICON_EYE, ICON_NEXT, ICON_PREV,
     ICON_ROBERT_MASCOT, JWST_PLATFORM, JWST_PRIMARY_MIRROR, JWST_SECONDARY_SUPPORT, JWST_SUNSHIELD,
     SPACE_CENTRAL_ALCOVE, SPACE_FRAME, SPACE_INLAID_FLOOR, SPACE_LEFT_NICHE, SPACE_LEFT_PILASTER,
     SPACE_ORRERY, SPACE_OUTER_TRIM, SPACE_PLINTH, SPACE_RIGHT_NICHE, SPACE_RIGHT_PILASTER,
@@ -317,6 +317,14 @@ fn SceneBackdrop(scene_key: &'static str) -> Element {
 /// Exhibits added in `museum.json` without custom SVGs render a clean vector medallion automatically.
 #[component]
 fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
+    if let Some(asset) = artifact_asset(&exhibit.artifact_key) {
+        return rsx! {
+            div { class: "artifact-stage", aria_hidden: "true",
+                img { src: asset, alt: "" }
+            }
+        };
+    }
+
     match &*exhibit.artifact_key {
         "james_webb" => rsx! {
             div { class: "artifact-stage", aria_hidden: "true",
