@@ -1,5 +1,8 @@
 # Projet-Nuit-de-l-Info-2026
 
+## Accéder au site web
+L'application est disponible à l'url `193.38.250.45`
+
 ## Prerequisites
 
 ```bash
