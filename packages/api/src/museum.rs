@@ -53,6 +53,14 @@ pub struct HallContent {
     pub robert_cta: Box<str>,
 }
 
+/// Texts that only make sense in the terminal (`curl`) version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalContent {
+    /// Purpose of the app, one entry per printed line.
+    pub purpose: Box<[Box<str>]>,
+    pub robert_greeting: Box<str>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WingInfo {
     pub id: WingKind,
@@ -105,6 +113,7 @@ pub struct MuseumCatalog {
     pub museum_name: Box<str>,
     pub period_label: Box<str>,
     pub hall: HallContent,
+    pub terminal: TerminalContent,
     pub wings: Box<[WingInfo]>,
     pub exhibits: Box<[Exhibit]>,
 }
@@ -155,7 +164,7 @@ mod tests {
         assert_eq!(jwst.wing, WingKind::Permanent);
 
         let future = cat
-            .exhibit_by_id("fusion-propre-2038")
+            .exhibit_by_id("agents-ia-autonomes-2028")
             .expect("prospective exhibit");
         assert_eq!(future.era(), Era::Prospective);
         assert!(future.is_prospective());

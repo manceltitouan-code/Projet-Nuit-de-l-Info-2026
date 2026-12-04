@@ -1,2 +1,12 @@
+[application]
+name = "web"
+default_platform = "web"
+
 [web.wasm_opt]
 level = "z"
+
+[server]
+features = ["server"]
+
+[web]
+features = ["web"]

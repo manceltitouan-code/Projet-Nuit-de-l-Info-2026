@@ -12,8 +12,9 @@ workspace = true
 [dependencies]
 dioxus = { workspace = true, features = ["fullstack"] }
 ui = { workspace = true }
+api = { workspace = true }
 
 [features]
-default = []
+default = ["server", "web"]
 web = ["dioxus/web"]
 server = ["dioxus/server", "ui/server"]
