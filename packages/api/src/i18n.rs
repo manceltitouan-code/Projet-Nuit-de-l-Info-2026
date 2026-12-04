@@ -125,6 +125,7 @@ pub struct Ui {
     pub quiz_pending: &'static str,
     pub quiz_replay: &'static str,
     pub quiz_close: &'static str,
+    pub quiz_locked: &'static str,
 }
 
 pub const FR: Ui = Ui {
@@ -199,6 +200,7 @@ pub const FR: Ui = Ui {
     quiz_pending: "⏳ Hors ligne : score gardé sur l'appareil, envoi au retour du réseau.",
     quiz_replay: "Rejouer",
     quiz_close: "Fermer",
+        quiz_locked: "Disponible pendant la traversée, à la pause famille",
 };
 
 pub const EN: Ui = Ui {
@@ -277,6 +279,7 @@ pub const EN: Ui = Ui {
         "⏳ Offline: score kept on this device, it will be sent when the network returns.",
     quiz_replay: "Play again",
     quiz_close: "Close",
+    quiz_locked: "Available during the crossing, at the family break",
 };
 
 #[cfg(test)]

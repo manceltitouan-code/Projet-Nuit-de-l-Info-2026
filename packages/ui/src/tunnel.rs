@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 use crate::lang::{set_lang, use_lang};
 
 /// Duration of each crossing step in milliseconds (demo timeline).
+/// The family step has no fixed duration: it lasts as long as the quiz is open.
 const STEPS: [(Phase, u32); 5] = [
     (Phase::Swell, 4_000),
     (Phase::Tunnel, 9_000),
@@ -13,6 +14,9 @@ const STEPS: [(Phase, u32); 5] = [
     (Phase::France, 7_000),
     (Phase::Family, 0),
 ];
+
+/// Polling interval while waiting for the family quiz to be closed.
+const QUIZ_POLL_MS: u32 = 400;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Phase {
@@ -62,6 +66,8 @@ pub(crate) struct TunnelState {
     pub swell: Signal<bool>,
     pub crossing: Signal<bool>,
     pub family_open: Signal<bool>,
+    /// The quiz is only reachable once the crossing has reached the family break.
+    pub quiz_unlocked: Signal<bool>,
     pub notice: Signal<Option<Notice>>,
     run: Signal<u32>,
 }
@@ -87,6 +93,7 @@ impl TunnelState {
                 self.notice.set(Some(Notice::France));
             }
             Phase::Family => {
+                self.quiz_unlocked.set(true);
                 self.family_open.set(true);
                 self.notice.set(Some(Notice::Family));
                 clear_later(self.notice, Notice::Family, 10_000);
@@ -123,6 +130,7 @@ pub(crate) fn use_tunnel_provider() -> TunnelState {
         swell: use_signal(|| false),
         crossing: use_signal(|| false),
         family_open: use_signal(|| false),
+        quiz_unlocked: use_signal(|| false),
         notice: use_signal(|| None),
         run: use_signal(|| 0),
     };
@@ -196,6 +204,9 @@ pub(crate) fn use_tunnel() -> TunnelState {
 }
 
 /// Starts the demo crossing, or stops it if it is already running.
+///
+/// The quiz is locked when a crossing starts and unlocked at the family break.
+/// The crossing stays "on" (button pressed, night theme) until the quiz is closed.
 pub(crate) fn toggle_crossing(mut state: TunnelState, lang: Signal<Lang>) {
     if (state.crossing)() {
         state.run.with_mut(|r| *r += 1);
@@ -209,13 +220,20 @@ pub(crate) fn toggle_crossing(mut state: TunnelState, lang: Signal<Lang>) {
         *r
     });
     state.crossing.set(true);
+    state.quiz_unlocked.set(false);
     spawn(async move {
         for (phase, wait) in STEPS {
             if (state.run)() != id {
                 return;
             }
             state.apply(phase, lang);
-            sleep_ms(wait).await;
+            if phase == Phase::Family {
+                while (state.family_open)() && (state.run)() == id {
+                    sleep_ms(QUIZ_POLL_MS).await;
+                }
+            } else {
+                sleep_ms(wait).await;
+            }
         }
         if (state.run)() == id {
             state.finish();

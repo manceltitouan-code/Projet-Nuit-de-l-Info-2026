@@ -26,6 +26,8 @@ pub fn MuseumShell(
     let cat = catalog_for(lang());
     let mut tunnel = use_tunnel();
     let crossing_on = (tunnel.crossing)();
+    let quiz_unlocked = (tunnel.quiz_unlocked)();
+    let quiz_open = (tunnel.family_open)() && quiz_unlocked;
     let viewport_class = if (tunnel.swell)() {
         "museum-viewport museum-viewport--swell"
     } else {
@@ -94,8 +96,18 @@ pub fn MuseumShell(
                     div { class: "topbar-controls",
                         button {
                             r#type: "button",
-                            class: "topbar-btn",
-                            onclick: move |_| tunnel.family_open.set(true),
+                            class: if quiz_open { "topbar-btn topbar-btn--active" } else { "topbar-btn" },
+                            disabled: !quiz_unlocked,
+                            aria_pressed: "{quiz_open}",
+                            title: if quiz_unlocked { ui.quiz_button } else { ui.quiz_locked },
+                            onclick: move |_| {
+                                if quiz_unlocked {
+                                    tunnel.family_open.set(true);
+                                }
+                            },
+                            if quiz_open {
+                                span { class: "topbar-btn__check", aria_hidden: "true", "✓" }
+                            }
                             span { "{ui.quiz_button}" }
                         }
                         button {
@@ -104,6 +116,9 @@ pub fn MuseumShell(
                             aria_label: ui.crossing_aria,
                             aria_pressed: "{crossing_on}",
                             onclick: move |_| toggle_crossing(tunnel, lang),
+                            if crossing_on {
+                                span { class: "topbar-btn__check", aria_hidden: "true", "✓" }
+                            }
                             span { if crossing_on { "{ui.crossing_stop}" } else { "{ui.crossing_start}" } }
                         }
                         button {
@@ -243,7 +258,7 @@ pub fn MuseumShell(
                     }
                 }
 
-                if (tunnel.family_open)() {
+                if quiz_open {
                     QuizModal {}
                 }
             }
