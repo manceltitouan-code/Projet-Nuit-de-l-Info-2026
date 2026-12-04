@@ -1,7 +1,8 @@
 //! Terminal (`curl`) version of the museum.
 //!
-//! Same server, same data (`api::catalog`), different rendering: an Axum layer
+//! Same server, same data (`api::catalog_for`), different rendering: an Axum layer
 //! answers terminal clients with 80-column ANSI text and lets browsers through.
+//! The terminal speaks English.
 //!
 //! Screens (all `GET`, no state):
 //! - `/`                 the entrance hall and the list of commands;
@@ -11,7 +12,7 @@
 use std::fmt::Write;
 use std::sync::OnceLock;
 
-use api::{catalog, Exhibit, MuseumCatalog, WingKind};
+use api::{catalog_for, Exhibit, Lang, MuseumCatalog, WingKind};
 use dioxus::server::axum::{
     extract::Request,
     http::{header, HeaderMap, HeaderValue, Method, StatusCode},
@@ -23,7 +24,7 @@ const WIDTH: usize = 80;
 /// Address printed in the copy-pastable commands: scheme, host and port, no trailing `/`.
 ///
 /// Change it here, or override it at run time (no rebuild) with the `PUBLIC_URL`
-/// environment variable, e.g. `PUBLIC_URL=https://musee.example.org` once deployed
+/// environment variable, e.g. `PUBLIC_URL=https://museum.example.org` once deployed
 /// (no port needed when it is the standard one).
 ///
 /// The `Host` header is deliberately not used: behind the `dx serve` dev proxy or a
@@ -97,6 +98,11 @@ const OVAL: [(usize, &str, usize, char, &str); 10] = [
 /// Width of the plinth the medallion stands on.
 const PLINTH_WIDTH: usize = 56;
 
+/// The terminal museum is written in English.
+fn terminal_catalog() -> &'static MuseumCatalog {
+    catalog_for(Lang::En)
+}
+
 /// A screen of the terminal museum, parsed from the request path.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Screen<'a> {
@@ -152,7 +158,7 @@ fn answer(request: &Request) -> (bool, Option<(StatusCode, String)>) {
 
 /// Renders a screen. An unknown room answers 404 with a way out.
 fn render(screen: Screen<'_>, url: &str) -> (StatusCode, String) {
-    let cat = catalog();
+    let cat = terminal_catalog();
     match screen {
         Screen::Hall => (StatusCode::OK, render_hall(cat, url)),
         Screen::Plan => (StatusCode::OK, render_plan(cat, url)),
@@ -211,11 +217,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     for word in text.split_whitespace() {
         match lines.last_mut() {
-            // French punctuation (" !", " :") must not start a line.
-            Some(line)
-                if line.chars().count() + 1 + word.chars().count() <= width
-                    || matches!(word, "!" | "?" | ":" | ";") =>
-            {
+            Some(line) if line.chars().count() + 1 + word.chars().count() <= width => {
                 line.push(' ');
                 line.push_str(word);
             }
@@ -354,7 +356,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
         let rooms = cat.exhibits_in_wing(wing.id).count();
         let _ = writeln!(
             out,
-            "\n {BOLD}{colour}{} {}{RESET}{MUTED}  ·  {rooms} salles{RESET}",
+            "\n {BOLD}{colour}{} {}{RESET}{MUTED}  ·  {rooms} rooms{RESET}",
             wing.number, wing.title
         );
         for line in wrap(wing.description, WIDTH - 4) {
@@ -365,12 +367,15 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
     // Floor plan
     let _ = writeln!(
         out,
-        "
- {BOLD}{GOLD}PLAN DU MUSÉE{RESET}{MUTED}                                                    N ↑{RESET}
-        {GREEN}┌──────────────┐{CREAM}┌──────────┐{TERRA}┌──────────────┐{RESET}
-        {GREEN}│ 01 Permanent │{CREAM}│   Hall   │{TERRA}│ 02 Tempor.   │{RESET}
+        "\n {BOLD}{GOLD}MUSEUM MAP{RESET}{MUTED}{:>67}{RESET}",
+        "N ↑"
+    );
+    let _ = writeln!(
+        out,
+        "        {GREEN}┌──────────────┐{CREAM}┌──────────┐{TERRA}┌──────────────┐{RESET}
+        {GREEN}│ 01 Permanent │{CREAM}│   Hall   │{TERRA}│ 02 Temporary │{RESET}
         {GREEN}└──────────────┘{CREAM}└────●─────┘{TERRA}└──────────────┘{RESET}
-                             {BOLD}{GOLD}Vous êtes ici{RESET} {MUTED}: {}{RESET}
+                             {BOLD}{GOLD}You are here{RESET} {MUTED}: {}{RESET}
 ",
         hall.minimap_label
     );
@@ -391,8 +396,8 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
 
 /// Commands listed in the hall: only paths that really answer.
 fn hall_commands(out: &mut String, cat: &MuseumCatalog, url: &str) {
-    let _ = writeln!(out, " {BOLD}{GOLD}COMMANDES DISPONIBLES{RESET}");
-    command(out, CREAM, url, "/", "Afficher le hall d’entrée");
+    let _ = writeln!(out, " {BOLD}{GOLD}AVAILABLE COMMANDS{RESET}");
+    command(out, CREAM, url, "/", "Show the entrance hall");
     for wing in cat.wings {
         if let Some(first) = cat.first_in_wing(wing.id) {
             let rooms = cat.exhibits_in_wing(wing.id).count();
@@ -401,11 +406,11 @@ fn hall_commands(out: &mut String, cat: &MuseumCatalog, url: &str) {
                 wing_colour(wing.id),
                 url,
                 &format!("/exhibit/{}", first.id),
-                &format!("Entrer : {} ({rooms} salles)", wing.title),
+                &format!("Enter: {} ({rooms} rooms)", wing.title),
             );
         }
     }
-    command(out, CREAM, url, "/plan", "Ouvrir le plan du musée");
+    command(out, CREAM, url, "/plan", "Open the museum map");
 }
 
 // ───────────────────────────────── Room ─────────────────────────────────
@@ -445,7 +450,7 @@ fn render_room(cat: &MuseumCatalog, exhibit: &Exhibit, url: &str) -> String {
         .map_or("", |w| w.breadcrumb_prefix);
     let _ = writeln!(
         out,
-        "\n {MUTED}{prefix}  /  PIÈCE {}{RESET}",
+        "\n {MUTED}{prefix}  /  ROOM {}{RESET}",
         exhibit.room_number
     );
     out
@@ -518,7 +523,7 @@ fn plinth(out: &mut String, colour: &str, label: &str) {
 /// Cartel (eyebrow, title, summary) and the details revealed by "examine".
 fn cartel(out: &mut String, exhibit: &Exhibit, colour: &str) {
     let left = format!(
-        "PIÈCE {}  /  {}",
+        "ROOM {}  /  {}",
         exhibit.room_number, exhibit.section_subtitle
     );
     let right = format!("{}  ·  {}", exhibit.year, exhibit.category);
@@ -534,7 +539,7 @@ fn cartel(out: &mut String, exhibit: &Exhibit, colour: &str) {
     if exhibit.is_prospective() {
         let _ = writeln!(out, " {FICTION} PROSPECTIVE · FICTION {RESET}");
         for line in wrap(
-            "Récit prospectif (2027 – 2046) : projection de fiction scientifique basée sur les recherches actuelles.",
+            "Prospective story (2027 – 2046): a science-fiction projection based on current research.",
             WIDTH - 2,
         ) {
             let _ = writeln!(out, " {MUTED}{line}{RESET}");
@@ -584,19 +589,13 @@ fn room_commands(out: &mut String, cat: &MuseumCatalog, exhibit: &Exhibit, url: 
     let (prev, next) = cat.neighbors(exhibit);
     let _ = writeln!(out, " {BOLD}{GOLD}NAVIGATION{RESET}");
     if let Some(target) = next.and_then(|id| cat.exhibit_by_id(id)) {
-        step(out, url, "Salle suivante →", target);
+        step(out, url, "Next room →", target);
     }
     if let Some(target) = prev.and_then(|id| cat.exhibit_by_id(id)) {
-        step(out, url, "← Salle précédente", target);
+        step(out, url, "← Previous room", target);
     }
-    command(out, CREAM, url, "/", "Retour au hall d’entrée");
-    command(
-        out,
-        CREAM,
-        url,
-        "/plan",
-        "Plan du musée : toutes les salles",
-    );
+    command(out, CREAM, url, "/", "Back to the entrance hall");
+    command(out, CREAM, url, "/plan", "Museum map: every room");
 }
 
 /// A command leading to a neighbouring room.
@@ -624,23 +623,23 @@ fn render_plan(cat: &MuseumCatalog, url: &str) -> String {
     centered(
         &mut out,
         &format!("{BOLD}{GOLD}"),
-        "PLAN DU MUSÉE · NAVIGATION RAPIDE",
+        "MUSEUM MAP · QUICK TRAVEL",
     );
     out.push('\n');
     rule(&mut out);
 
     let _ = writeln!(
         out,
-        " {BOLD}{CREAM}01 · {}{RESET}{MUTED}  ·  ACCUEIL{RESET}",
+        " {BOLD}{CREAM}01 · {}{RESET}{MUTED}  ·  HOME{RESET}",
         cat.hall.minimap_label
     );
-    command(&mut out, CREAM, url, "/", "Revenir au hall d’entrée");
+    command(&mut out, CREAM, url, "/", "Back to the entrance hall");
     command(
         &mut out,
         CREAM,
         url,
-        "/exhibit/IDENTIFIANT",
-        "Entrer dans une salle : son identifiant est affiché sous son nom",
+        "/exhibit/ID",
+        "Enter a room: its id is shown under its name",
     );
 
     for wing in cat.wings {
@@ -648,7 +647,7 @@ fn render_plan(cat: &MuseumCatalog, url: &str) -> String {
         let rooms = cat.exhibits_in_wing(wing.id).count();
         let _ = writeln!(
             out,
-            "\n {BOLD}{colour}{} · {}{RESET}{MUTED}  ·  {rooms} salles{RESET}",
+            "\n {BOLD}{colour}{} · {}{RESET}{MUTED}  ·  {rooms} rooms{RESET}",
             wing.number,
             wing.title.to_uppercase()
         );
@@ -657,7 +656,7 @@ fn render_plan(cat: &MuseumCatalog, url: &str) -> String {
         }
     }
 
-    let _ = writeln!(out, "\n {MUTED}ACCUEIL  /  PLAN DU MUSÉE{RESET}");
+    let _ = writeln!(out, "\n {MUTED}HOME  /  MUSEUM MAP{RESET}");
     out
 }
 
@@ -670,7 +669,7 @@ fn plan_row(out: &mut String, exhibit: &Exhibit, colour: &str) {
         exhibit.year.to_string()
     };
     let meta_style = if fiction { GOLD } else { MUTED };
-    let prefix = format!("Pièce {}  ", exhibit.room_number);
+    let prefix = format!("Room {}  ", exhibit.room_number);
     let used = prefix.chars().count() + meta.chars().count();
     let title = clip(exhibit.title, WIDTH.saturating_sub(used + 3));
     let gap = (WIDTH - 2)
@@ -691,11 +690,11 @@ fn render_not_found(url: &str) -> String {
     let mut out = String::with_capacity(512);
     let _ = writeln!(
         out,
-        "\n {BOLD}{TERRA}Salle introuvable.{RESET}\n {CREAM}Ce couloir ne mène à aucune salle du musée.{RESET}\n"
+        "\n {BOLD}{TERRA}Room not found.{RESET}\n {CREAM}This corridor leads to no room of the museum.{RESET}\n"
     );
-    let _ = writeln!(out, " {BOLD}{GOLD}COMMANDES DISPONIBLES{RESET}");
-    command(&mut out, CREAM, url, "/plan", "Voir toutes les salles");
-    command(&mut out, CREAM, url, "/", "Retour au hall d’entrée");
+    let _ = writeln!(out, " {BOLD}{GOLD}AVAILABLE COMMANDS{RESET}");
+    command(&mut out, CREAM, url, "/plan", "See every room");
+    command(&mut out, CREAM, url, "/", "Back to the entrance hall");
     out
 }
 
@@ -727,7 +726,7 @@ mod tests {
 
     /// Longest base URL for which even the longest room command fits in `WIDTH`.
     fn widest_url() -> String {
-        let longest_id = catalog()
+        let longest_id = terminal_catalog()
             .exhibits
             .iter()
             .map(|e| e.id.chars().count())
@@ -744,7 +743,7 @@ mod tests {
     }
 
     fn all_screens(url: &str) -> Vec<String> {
-        let cat = catalog();
+        let cat = terminal_catalog();
         let mut screens = vec![
             render_hall(cat, url),
             render_plan(cat, url),
@@ -769,8 +768,8 @@ mod tests {
         assert_eq!(parse("/plan"), Some(Screen::Plan));
         assert_eq!(parse("/plan/"), Some(Screen::Plan));
         assert_eq!(
-            parse("/exhibit/trou-noir-2019"),
-            Some(Screen::Exhibit("trou-noir-2019"))
+            parse("/exhibit/black-hole-2019"),
+            Some(Screen::Exhibit("black-hole-2019"))
         );
         assert_eq!(parse("/exhibit/"), None);
         assert_eq!(parse("/exhibit/a/b"), None);
@@ -810,8 +809,8 @@ mod tests {
         assert!(is_valid_url(DEFAULT_PUBLIC_URL));
         assert_eq!(resolve_public_url(None), DEFAULT_PUBLIC_URL);
         assert_eq!(
-            resolve_public_url(Some(" https://musee.example.org/ ")),
-            "https://musee.example.org"
+            resolve_public_url(Some(" https://museum.example.org/ ")),
+            "https://museum.example.org"
         );
         assert_eq!(
             resolve_public_url(Some("http://localhost:3000")),
@@ -820,7 +819,7 @@ mod tests {
         for bad in [
             "",
             "https://",
-            "musee.example.org",
+            "museum.example.org",
             "http://a b;rm",
             "ftp://x",
         ] {
@@ -837,7 +836,7 @@ mod tests {
 
     #[test]
     fn fiction_is_labelled_only_on_prospective_rooms() {
-        let cat = catalog();
+        let cat = terminal_catalog();
         for exhibit in cat.exhibits {
             let screen = visible(&render_room(cat, exhibit, "http://x"));
             assert_eq!(
@@ -851,7 +850,7 @@ mod tests {
 
     #[test]
     fn rooms_link_to_their_neighbours() {
-        let cat = catalog();
+        let cat = terminal_catalog();
         for exhibit in cat.exhibits {
             let screen = visible(&render_room(cat, exhibit, "http://x"));
             let (prev, next) = cat.neighbors(exhibit);
