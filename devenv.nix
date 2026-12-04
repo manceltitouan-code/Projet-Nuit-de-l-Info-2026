@@ -251,7 +251,16 @@ in
 
     # ---------- Défis 1 et 4 ----------
     # Mémoire du serveur (RSS en Ko, limite : 300 Mo).
-    ram.exec = "ps -C server -o pid,rss,cmd";
+    ram.exec = ''
+      pids=$(pgrep -x server; pgrep -x web)
+      if [ -z "$pids" ]; then
+        echo "Aucun serveur lancé. Build puis lance : cd ${webDir} && ./server"
+        exit 1
+      fi
+      list=$(echo $pids | tr ' ' ',')
+      ps -o pid,rss,cmd -p "$list"
+      ps -o rss= -p "$list" | awk '{s+=$1} END {printf "Total RSS : %.1f Mo (limite 300)\n", s/1024}'
+    '';
     # Test terminal : term, term rooms, term quiz/1 ...
     term.exec = ''
       path=$(echo "$1" | sed 's|^/||')
