@@ -41,6 +41,12 @@ struct HallContent {
 }
 
 #[derive(Deserialize)]
+struct TerminalContent {
+    purpose: Vec<String>,
+    robert_greeting: String,
+}
+
+#[derive(Deserialize)]
 struct WingInfo {
     id: WingKind,
     number: String,
@@ -75,6 +81,7 @@ struct MuseumCatalog {
     museum_name: String,
     period_label: String,
     hall: HallContent,
+    terminal: TerminalContent,
     wings: Vec<WingInfo>,
     exhibits: Vec<Exhibit>,
 }
@@ -98,6 +105,19 @@ fn render(name: &str, cat: &MuseumCatalog) -> Result<String, Box<dyn Error>> {
         cat.hall.robert_greeting
     )?;
     writeln!(out, "        robert_cta: {:?},", cat.hall.robert_cta)?;
+    out.push_str("    },\n");
+
+    out.push_str("    terminal: TerminalContent {\n");
+    out.push_str("        purpose: &[\n");
+    for line in &cat.terminal.purpose {
+        writeln!(out, "            {line:?},")?;
+    }
+    out.push_str("        ],\n");
+    writeln!(
+        out,
+        "        robert_greeting: {:?},",
+        cat.terminal.robert_greeting
+    )?;
     out.push_str("    },\n");
 
     out.push_str("    wings: &[\n");

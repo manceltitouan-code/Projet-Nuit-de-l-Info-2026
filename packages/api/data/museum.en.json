@@ -11,6 +11,14 @@
     "robert_greeting": "Welcome to the Museum! Click on me to start an automatic guided tour of the permanent exhibition.",
     "robert_cta": "Guided tour"
   },
+  "terminal": {
+    "purpose": [
+      "Browse humanity's achievements, from 2006 to 2046.",
+      "Real facts up to 2026, then works of fiction from 2027 onwards.",
+      "Memories of the future are fading: visit them while there is still time!"
+    ],
+    "robert_greeting": "Welcome to the Museum! No clicking here: everything is visited with curl. To come back to this hall, type the command below."
+  },
   "wings": [
     {
       "id": "permanent",

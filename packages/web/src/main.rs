@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 use ui::App;
 
+#[cfg(feature = "server")]
+mod terminal;
+
 const FAVICON: Asset = asset!("/assets/favicon.svg");
 
 #[cfg(feature = "server")]
@@ -219,6 +222,9 @@ mod server {
                 .serve_dioxus_application(ServeConfig::new(), app)
                 .merge(api_routes)
                 .layer(middleware::from_fn_with_state(limits, guard_and_cache_ssr))
+                // Outside the SSR cache, which is keyed by path only: a terminal client
+                // must be answered in plain text and never receive cached HTML.
+                .layer(middleware::from_fn(super::terminal::negotiate))
                 .layer(DefaultBodyLimit::max(MAX_BODY_BYTES));
 
             if dioxus::server::axum::serve(listener, router).await.is_err() {
@@ -262,6 +268,7 @@ fn main() -> std::process::ExitCode {
     server::run(WebApp)
 }
 
+/// Client (WASM) entry point.
 #[cfg(not(feature = "server"))]
 fn main() {
     dioxus::launch(WebApp);

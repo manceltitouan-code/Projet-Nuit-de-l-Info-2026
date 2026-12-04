@@ -7,5 +7,6 @@ pub mod scoreboard;
 
 pub use i18n::{Lang, Ui};
 pub use museum::{
-    catalog, catalog_for, Era, Exhibit, HallContent, MuseumCatalog, WingInfo, WingKind,
+    catalog, catalog_for, Era, Exhibit, HallContent, MuseumCatalog, TerminalContent, WingInfo,
+    WingKind,
 };

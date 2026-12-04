@@ -56,6 +56,14 @@ pub struct HallContent {
     pub robert_cta: &'static str,
 }
 
+/// Texts that only make sense in the terminal (`curl`) version.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct TerminalContent {
+    /// Purpose of the app, one entry per printed line.
+    pub purpose: &'static [&'static str],
+    pub robert_greeting: &'static str,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct WingInfo {
     pub id: WingKind,
@@ -108,6 +116,7 @@ pub struct MuseumCatalog {
     pub museum_name: &'static str,
     pub period_label: &'static str,
     pub hall: HallContent,
+    pub terminal: TerminalContent,
     pub wings: &'static [WingInfo],
     pub exhibits: &'static [Exhibit],
 }
@@ -216,6 +225,11 @@ mod tests {
         let en = catalog_for(Lang::En);
 
         assert_eq!(fr.wings.len(), en.wings.len());
+        assert_eq!(
+            fr.terminal.purpose.len(),
+            en.terminal.purpose.len(),
+            "terminal purpose lines"
+        );
         for (a, b) in fr.wings.iter().zip(en.wings) {
             assert_eq!(a.id, b.id);
             assert_eq!(a.number, b.number);
