@@ -28,6 +28,11 @@ pub fn MuseumShell(
     let crossing_on = (tunnel.crossing)();
     let quiz_unlocked = (tunnel.quiz_unlocked)();
     let quiz_open = (tunnel.family_open)() && quiz_unlocked;
+    use_effect(move || {
+        if (tunnel.family_open)() && (tunnel.quiz_unlocked)() && *map_open.peek() {
+            map_open.set(false);
+        }
+    });
     let viewport_class = if (tunnel.swell)() {
         "museum-viewport museum-viewport--swell"
     } else {
@@ -102,6 +107,7 @@ pub fn MuseumShell(
                             title: if quiz_unlocked { ui.quiz_button } else { ui.quiz_locked },
                             onclick: move |_| {
                                 if quiz_unlocked {
+                                    map_open.set(false);
                                     tunnel.family_open.set(true);
                                 }
                             },
@@ -133,7 +139,13 @@ pub fn MuseumShell(
                             class: map_class,
                             aria_label: "{ui.map_aria}",
                             aria_expanded: "{map_open()}",
-                            onclick: move |_| map_open.toggle(),
+                            onclick: move |_| {
+                                let next = !map_open();
+                                if next {
+                                    tunnel.family_open.set(false);
+                                }
+                                map_open.set(next);
+                            },
                             img {
                                 src: ICON_MAP,
                                 alt: "",

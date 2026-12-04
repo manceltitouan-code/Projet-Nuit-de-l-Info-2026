@@ -104,6 +104,7 @@ impl TunnelState {
     fn finish(mut self) {
         self.dark.set(false);
         self.swell.set(false);
+        self.family_open.set(false);
         self.crossing.set(false);
     }
 }
@@ -141,7 +142,17 @@ pub(crate) fn use_tunnel_provider() -> TunnelState {
         spawn(async move {
             let mut ev = document::eval(
                 r#"
-                const read = () => JSON.parse(localStorage.getItem("ndi-queue") || "[]");
+                const read = () => {
+                    try {
+                        const parsed = JSON.parse(localStorage.getItem("ndi-queue") || "[]");
+                        return Array.isArray(parsed) ? parsed : [];
+                    } catch {
+                        return [];
+                    }
+                };
+                const writeQueue = (q) => {
+                    try { localStorage.setItem("ndi-queue", JSON.stringify(q)); } catch {}
+                };
                 window.ndiFlush = async () => {
                     if (window.ndiBusy) return null;
                     window.ndiBusy = true;
@@ -162,7 +173,7 @@ pub(crate) fn use_tunnel_provider() -> TunnelState {
                             if (!ok) break;
                             const q = read();
                             q.shift();
-                            localStorage.setItem("ndi-queue", JSON.stringify(q));
+                            writeQueue(q);
                         }
                     } finally {
                         window.ndiBusy = false;
@@ -172,9 +183,11 @@ pub(crate) fn use_tunnel_provider() -> TunnelState {
                 window.ndiQueue = async (score) => {
                     const q = read();
                     q.push(score);
-                    localStorage.setItem("ndi-queue", JSON.stringify(q));
-                    const best = Math.max(score, Number(localStorage.getItem("ndi-best") || 0));
-                    localStorage.setItem("ndi-best", String(best));
+                    writeQueue(q);
+                    let prevBest = 0;
+                    try { prevBest = Number(localStorage.getItem("ndi-best") || 0) || 0; } catch {}
+                    const best = Math.max(score, prevBest);
+                    try { localStorage.setItem("ndi-best", String(best)); } catch {}
                     const pending = await window.ndiFlush();
                     return [pending === null ? read().length : pending, best];
                 };
@@ -220,6 +233,7 @@ pub(crate) fn toggle_crossing(mut state: TunnelState, lang: Signal<Lang>) {
         *r
     });
     state.crossing.set(true);
+    state.family_open.set(false);
     state.quiz_unlocked.set(false);
     spawn(async move {
         for (phase, wait) in STEPS {

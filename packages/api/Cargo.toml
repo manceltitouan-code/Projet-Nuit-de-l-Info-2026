@@ -10,11 +10,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-dioxus = { workspace = true, features = ["fullstack"] }
 serde = { version = "1", features = ["derive"] }
 
 [features]
-server = ["dioxus/server"]
+server = []
 
 [build-dependencies]
 serde = { version = "1", features = ["derive"] }

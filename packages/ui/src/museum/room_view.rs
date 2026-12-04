@@ -39,7 +39,7 @@ pub fn RoomView(
     // Reset transient overlays when switching rooms
     let current_id = exhibit.id;
     let mut last_id = use_signal(|| current_id);
-    if last_id() != current_id {
+    if *last_id.peek() != current_id {
         last_id.set(current_id);
         inspect_open.set(false);
         story_open.set(false);

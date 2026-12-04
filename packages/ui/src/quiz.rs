@@ -72,7 +72,8 @@ pub(crate) fn QuizModal() -> Element {
                 let (mark, class) = match picked() {
                     Some(_) if i == q.answer => ("✓ ", "quiz-choice quiz-choice--right"),
                     Some(p) if p == i => ("✗ ", "quiz-choice quiz-choice--wrong"),
-                    _ => ("", "quiz-choice"),
+                    Some(_) => ("", "quiz-choice quiz-choice--dim"),
+                    None => ("", "quiz-choice"),
                 };
                 (i, format!("{mark}{label}"), class)
             })
@@ -177,7 +178,7 @@ pub(crate) fn QuizModal() -> Element {
                                         let final_score = score();
                                         spawn(async move {
                                             let mut ev = document::eval(&format!(
-                                                "window.ndiQueue({final_score}).then(r => dioxus.send(r));"
+                                                "if (typeof window.ndiQueue === 'function') {{ window.ndiQueue({final_score}).then(r => dioxus.send(r)); }} else {{ dioxus.send([1, {final_score}]); }}"
                                             ));
                                             if let Ok(res) = ev.recv::<[u32; 2]>().await {
                                                 outcome.set(Some(res));

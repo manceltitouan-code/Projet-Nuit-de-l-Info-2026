@@ -140,9 +140,31 @@ a:focus-visible {
     opacity: 0.9;
 }
 
-.topbar-btn--active {
-    border-color: var(--border-gold);
-    background-color: var(--bg-surface-hover);
+.topbar-btn--active,
+.topbar-btn[aria-pressed="true"] {
+    background-color: var(--accent-gold);
+    border-color: var(--accent-gold);
+    color: var(--text-dark);
+}
+
+.topbar-btn--active:hover:not(:disabled),
+.topbar-btn[aria-pressed="true"]:hover:not(:disabled) {
+    background-color: var(--accent-gold-hover);
+    border-color: var(--accent-gold-hover);
+}
+
+.topbar-btn--active .topbar-btn__icon,
+.topbar-btn[aria-pressed="true"] .topbar-btn__icon {
+    filter: brightness(0.12);
+}
+
+.topbar-btn__check {
+    font-weight: 700;
+}
+
+.topbar-btn:disabled:not(.topbar-btn--muted) {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .topbar-btn__icon {
@@ -200,7 +222,7 @@ a:focus-visible {
     background-color: var(--bg-stage);
     overflow: hidden;
     user-select: none;
-    contain: layout style paint;
+    isolation: isolate;
 }
 
 .stage-architecture {
@@ -209,7 +231,7 @@ a:focus-visible {
     width: 100%;
     height: 100%;
     pointer-events: none;
-    contain: layout style paint;
+    z-index: 0;
 }
 
 .stage-layer {
@@ -1056,7 +1078,7 @@ a:focus-visible {
    Interactive Full Museum Map Modal
    ========================================================================== */
 .map-modal-backdrop {
-    position: absolute;
+    position: fixed;
     inset: 0;
     background-color: rgba(10, 20, 19, 0.84);
     display: flex;
@@ -1244,9 +1266,16 @@ a:focus-visible {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 1;
   pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 25%, rgba(0, 0, 0, 0.8) 100%);
+}
+
+.stage-badge,
+.stage-door-btn,
+.stage-hotspot,
+.stage-robert {
+  z-index: 6;
 }
 
 @keyframes swell {
@@ -1260,7 +1289,7 @@ a:focus-visible {
 
 /* ===== Family quiz ===== */
 .quiz-backdrop {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background-color: rgba(10, 20, 19, 0.84);
   display: flex;
@@ -1310,51 +1339,8 @@ a:focus-visible {
 .quiz-sync--ok { color: var(--accent-prospective); }
 @media (max-width: 900px) { .quiz-choices { grid-template-columns: 1fr; } }
 
-/* ===== Fixes: tunnel overlay, modals, states ===== */
-.museum-viewport[data-theme="tunnel"] .museum-stage::after {
-  z-index: 1;
-}
-.stage-badge,
-.stage-door-btn,
-.stage-hotspot,
-.stage-robert {
-  z-index: 6;
-}
-
-.map-modal-backdrop,
-.quiz-backdrop {
-  position: fixed;
-}
-
-.topbar-btn--active,
-.topbar-btn[aria-pressed="true"] {
-  background-color: var(--accent-gold);
-  border-color: var(--accent-gold);
-  color: var(--text-dark);
-}
-.topbar-btn--active:hover:not(:disabled),
-.topbar-btn[aria-pressed="true"]:hover:not(:disabled) {
-  background-color: var(--accent-gold-hover);
-}
-.topbar-btn__check {
-  font-weight: 700;
-}
-.topbar-btn:disabled:not(.topbar-btn--muted) {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.quiz-choice--picked,
-.quiz-choice[aria-checked="true"] {
-  border-color: var(--accent-gold);
-  background-color: var(--bg-surface-hover);
-}
 .quiz-choice--dim {
   opacity: 0.6;
-}
-.quiz-choice--right[aria-checked="true"],
-.quiz-choice--wrong[aria-checked="true"] {
-  background-color: var(--bg-surface);
 }
 
 @media (max-width: 640px) {

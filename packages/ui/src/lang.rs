@@ -14,7 +14,7 @@ pub(crate) fn use_lang_provider() -> Signal<Lang> {
         let mut lang = lang;
         spawn(async move {
             let mut ev = document::eval(&format!(
-                r#"dioxus.send(localStorage.getItem("{STORAGE_KEY}") || navigator.language || "fr");"#
+                r#"let saved = null; try {{ saved = localStorage.getItem("{STORAGE_KEY}"); }} catch {{}} dioxus.send(saved || navigator.language || "fr");"#
             ));
             if let Ok(tag) = ev.recv::<String>().await {
                 let restored = Lang::from_tag(&tag);
@@ -35,7 +35,7 @@ pub(crate) fn set_lang(mut lang: Signal<Lang>, next: Lang) {
     lang.set(next);
     sync_html_lang(next);
     let _ = document::eval(&format!(
-        r#"localStorage.setItem("{STORAGE_KEY}", "{}");"#,
+        r#"try {{ localStorage.setItem("{STORAGE_KEY}", "{}"); }} catch {{}}"#,
         next.code()
     ));
 }
