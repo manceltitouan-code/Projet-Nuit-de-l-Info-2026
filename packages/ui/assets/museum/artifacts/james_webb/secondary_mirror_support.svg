@@ -1,8 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="93.7005" height="128" viewBox="0 0 93.7005 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="secondary-mirror-support">
-<path id="Vector" d="M43.3503 1.35028L68.3503 119.35M92.3503 77.3503L68.3503 119.35L1.35028 84.3503" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" stroke="#294844"/>
-<path id="Vector_2" d="M44.3503 8.35028L66.3503 109.35" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#E4E2C9"/>
-<path id="Vector_3" d="M61.3503 112.35L72.3503 109.35L78.3503 115.35L76.3503 124.35L65.3503 127.35L59.3503 121.35L61.3503 112.35Z" fill="#37534D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke="#294844"/>
-<path id="Vector_4" d="M65.3503 114.35L72.3503 112.35L76.3503 116.35L74.3503 121.35L67.3503 123.35L63.3503 119.35L65.3503 114.35Z" fill="#C8AD70" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" stroke="#294844"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="93.7" height="128" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 93.7 128"><g stroke-linecap="round" stroke-linejoin="round"><path stroke="#294844" stroke-width="2.7" d="m43.35 1.35 25 118m24-42-24 42-67-35"/><path stroke="#e4e2c9" stroke-width=".9" d="m44.35 8.35 22 101"/><path fill="#37534d" stroke="#294844" stroke-width="1.3" d="m61.35 112.35 11-3 6 6-2 9-11 3-6-6z"/><path fill="#c8ad70" stroke="#294844" stroke-width="1.1" d="m65.35 114.35 7-2 4 4-2 5-7 2-4-4z"/></g></svg>

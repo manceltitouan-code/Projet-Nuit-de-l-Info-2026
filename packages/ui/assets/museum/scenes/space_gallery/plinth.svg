@@ -1,12 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="428" height="83.5" viewBox="0 0 428 83.5" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="empty-circular-display-plinth">
-<path id="Vector" d="M214 83.5C332.189 83.5 428 72.3071 428 58.5C428 44.6929 332.189 33.5 214 33.5C95.8111 33.5 0 44.6929 0 58.5C0 72.3071 95.8111 83.5 214 83.5Z" fill="#1B302A"/>
-<path id="Vector_2" d="M10 43.5C10 30.5 101 20.5 214 20.5C327 20.5 418 30.5 418 43.5V54.5C418 69.5 327 81.5 214 81.5C101 81.5 10 69.5 10 54.5V43.5Z" fill="#233A30" stroke-width="0.8" stroke="#536149"/>
-<path id="Vector_3" d="M20 21.5H408V47.5C408 61.5 321 72.5 214 72.5C107 72.5 20 61.5 20 47.5V21.5Z" fill="#354D3C"/>
-<path id="Vector_4" d="M31 28.5C53 38.5 127 45.5 214 45.5C301 45.5 375 38.5 397 28.5V43.5C375 55.5 301 62.5 214 62.5C127 62.5 53 55.5 31 43.5V28.5Z" fill="#415A45"/>
-<path id="Vector_5" d="M20 44.5C20 58.5 107 69.5 214 69.5C321 69.5 408 58.5 408 44.5" stroke-width="0.9" stroke="#7F825C"/>
-<path id="Vector_6" d="M214 42.5C321.143 42.5 408 33.098 408 21.5C408 9.90202 321.143 0.5 214 0.5C106.857 0.5 20 9.90202 20 21.5C20 33.098 106.857 42.5 214 42.5Z" fill="#52694F" stroke="#95916A"/>
-<path id="Vector_7" d="M214 36.5C314.516 36.5 396 29.3366 396 20.5C396 11.6634 314.516 4.5 214 4.5C113.484 4.5 32 11.6634 32 20.5C32 29.3366 113.484 36.5 214 36.5Z" fill="#465F48" stroke-width="0.8" stroke="#6F7C59"/>
-<path id="Vector_8" d="M76 48.5V58.5M122 54.5V64.5M168 57.5V67.5M260 57.5V67.5M306 54.5V64.5M352 48.5V58.5" stroke-width="0.8" stroke="#627452"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="428" height="83.5" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 428 83.5"><path fill="#1b302a" d="M214 83.5c118.19 0 214-11.2 214-25s-95.81-25-214-25S0 44.7 0 58.5s95.81 25 214 25"/><path fill="#233a30" stroke="#536149" stroke-width=".8" d="M10 43.5c0-13 91-23 204-23s204 10 204 23v11c0 15-91 27-204 27s-204-12-204-27z"/><path fill="#354d3c" d="M20 21.5h388v26c0 14-87 25-194 25s-194-11-194-25z"/><path fill="#415a45" d="M31 28.5c22 10 96 17 183 17s161-7 183-17v15c-22 12-96 19-183 19s-161-7-183-19z"/><path stroke="#7f825c" stroke-width=".9" d="M20 44.5c0 14 87 25 194 25s194-11 194-25"/><path fill="#52694f" stroke="#95916a" d="M214 42.5c107.14 0 194-9.4 194-21S321.14.5 214 .5 20 9.9 20 21.5s86.86 21 194 21Z"/><path fill="#465f48" stroke="#6f7c59" stroke-width=".8" d="M214 36.5c100.52 0 182-7.16 182-16s-81.48-16-182-16-182 7.16-182 16 81.48 16 182 16Z"/><path stroke="#627452" stroke-width=".8" d="M76 48.5v10m46-4v10m46-7v10m92-10v10m46-13v10m46-16v10"/></svg>

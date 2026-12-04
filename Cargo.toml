@@ -15,7 +15,7 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
-dioxus = { version = "0.7.1" }
+dioxus = { version = "0.7.1", default-features = false, features = ["lib", "launch"] }
 
 # workspace
 ui = { path = "packages/ui" }
@@ -86,7 +86,7 @@ incremental = false
 [profile.wasm-release] # dx --web (client)
 inherits = "release"
 opt-level = "z"
-strip = "none" # ne jamais strip les sections custom : wasm-bindgen en a besoin
+strip = "debuginfo" # supprime les sections .debug_*, garde les sections custom utiles à wasm-bindgen
 
 [profile.server-release] # dx --web (server)
 inherits = "release"

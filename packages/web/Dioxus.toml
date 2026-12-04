@@ -1,2 +1,3 @@
 [web.wasm_opt]
 level = "z"
+debug = false

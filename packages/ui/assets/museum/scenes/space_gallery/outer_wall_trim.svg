@@ -1,8 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1144" height="270" viewBox="0 0 1144 270" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="outer-wall-trim">
-<path id="Vector" d="M4 0H27V257H4V0ZM1117 0H1140V257H1117V0Z" fill="#233B31"/>
-<path id="Vector_2" d="M12 14V244M19 14V244M1125 14V244M1132 14V244" stroke-width="0.8" stroke="#696A49"/>
-<path id="Vector_3" d="M36 15H222M922 15H1108" stroke="#364B3B"/>
-<path id="Vector_4" d="M0 250H31V270H0V250ZM1113 250H1144V270H1113V250Z" fill="#46563E"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1144" height="270" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 1144 270"><path fill="#233b31" d="M4 0h23v257H4zm1113 0h23v257h-23z"/><path stroke="#696a49" stroke-width=".8" d="M12 14v230m7-230v230M1125 14v230m7-230v230"/><path stroke="#364b3b" d="M36 15h186m700 0h186"/><path fill="#46563e" d="M0 250h31v20H0zm1113 0h31v20h-31z"/></svg>

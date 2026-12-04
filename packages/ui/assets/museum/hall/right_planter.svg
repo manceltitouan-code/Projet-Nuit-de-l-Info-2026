@@ -1,12 +1,1 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="128" height="200" viewBox="0 0 128 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-<g id="right-planter">
-<path id="Vector" d="M6 188L58 177L120 188L68 200L6 188Z" fill="#304A3D"/>
-<path id="Vector_2" d="M64 135C58 89 31 65 23 45M68 135C61 81 83 46 93 28M66 125C74 95 98 82 115 76M65 110C52 69 57 42 51 19" stroke-width="3" stroke="#89936A"/>
-<path id="Vector_3" d="M59 91C31 89 9 70 9 53C30 54 55 68 59 91ZM54 70C30 57 22 33 30 20C46 31 57 50 54 70ZM72 76C70 46 87 25 104 21C107 44 90 63 72 76Z" fill="#6D8868"/>
-<path id="Vector_4" d="M65 101C82 75 111 64 128 71C120 88 91 101 65 101ZM59 56C44 38 43 13 53 0C66 16 69 39 59 56ZM56 112C29 112 7 98 0 81C23 78 48 92 56 112Z" fill="#506F54"/>
-<path id="Vector_5" d="M38 131H95L86 180C72.6667 186 59.6667 186 47 180L38 131Z" fill="#AB8461"/>
-<path id="Vector_6" d="M34 126H99V136H34V126Z" fill="#C1A177"/>
-<path id="Vector_7" d="M81 136H95L86 180L76 183L81 136Z" fill="#8A704F"/>
-<path id="Vector_8" d="M51 143L55 172M65 144V175" stroke-width="2" stroke="#C1A177"/>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="200" fill="none" overflow="visible" preserveAspectRatio="none" style="display:block" viewBox="0 0 128 200"><path fill="#304a3d" d="m6 188 52-11 62 11-52 12z"/><path stroke="#89936a" stroke-width="3" d="M64 135c-6-46-33-70-41-90m45 90C61 81 83 46 93 28m-27 97c8-30 32-43 49-49m-50 34c-13-41-8-68-14-91"/><path fill="#6d8868" d="M59 91C31 89 9 70 9 53c21 1 46 15 50 38m-5-21C30 57 22 33 30 20c16 11 27 30 24 50m18 6c-2-30 15-51 32-55 3 23-14 42-32 55"/><path fill="#506f54" d="M65 101c17-26 46-37 63-30-8 17-37 30-63 30m-6-45C44 38 43 13 53 0c13 16 16 39 6 56m-3 56C29 112 7 98 0 81c23-3 48 11 56 31"/><path fill="#ab8461" d="M38 131h57l-9 49q-20 9-39 0z"/><path fill="#c1a177" d="M34 126h65v10H34z"/><path fill="#8a704f" d="M81 136h14l-9 44-10 3z"/><path stroke="#c1a177" stroke-width="2" d="m51 143 4 29m10-28v31"/></svg>
