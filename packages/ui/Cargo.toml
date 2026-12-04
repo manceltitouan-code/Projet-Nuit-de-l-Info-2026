@@ -14,4 +14,4 @@ dioxus = { workspace = true, features = ["router"] }
 api = { workspace = true }
 
 [features]
-server = ["api/server"]
+server = ["dioxus/server"]
