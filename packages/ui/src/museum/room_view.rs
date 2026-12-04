@@ -27,14 +27,14 @@ pub fn RoomView(
     let (prev_id, next_id) = cat.neighbors(exhibit);
     let wing_label = cat
         .wing_info(exhibit.wing)
-        .map_or("Galerie", |w| &*w.minimap_label);
+        .map_or("Galerie", |w| w.minimap_label);
 
     let mut inspect_open = use_signal(|| false);
     let mut robert_open = use_signal(|| true);
     let mut story_open = use_signal(|| false);
 
     // Reset transient overlays when switching rooms
-    let current_id = &*exhibit.id;
+    let current_id = exhibit.id;
     let mut last_id = use_signal(|| current_id);
     if last_id() != current_id {
         last_id.set(current_id);
@@ -44,9 +44,9 @@ pub fn RoomView(
     }
 
     let robert_message = if story_open() {
-        &*exhibit.robert_story
+        exhibit.robert_story
     } else {
-        &*exhibit.robert_prompt
+        exhibit.robert_prompt
     };
 
     let story_label = if story_open() {
@@ -62,7 +62,7 @@ pub fn RoomView(
             aria_label: "{exhibit.gallery_name} — {exhibit.title}",
 
             // Modular Scene Background
-            SceneBackdrop { scene_key: &*exhibit.scene_key }
+            SceneBackdrop { scene_key: exhibit.scene_key }
 
             // Scene Badge (Top Left)
             div { class: "stage-badge stage-badge--left",
@@ -77,7 +77,7 @@ pub fn RoomView(
                 } else {
                     "stage-badge stage-badge--right"
                 },
-                img {
+                img {e
                     src: ICON_EXPLORE_DIAMOND,
                     alt: "",
                     class: "stage-badge__icon",
@@ -270,43 +270,43 @@ fn SceneBackdrop(scene_key: &'static str) -> Element {
     rsx! {
         div { class: "stage-architecture", aria_hidden: "true",
             div { class: "stage-layer stage-layer--full",
-                img { src: SPACE_FRAME, alt: "" }
+                img { src: SPACE_FRAME, alt: "", decoding: "async" }
             }
             div { class: "stage-layer space-central-alcove",
                 div { class: "space-central-alcove__inner",
-                    img { src: SPACE_CENTRAL_ALCOVE, alt: "" }
+                    img { src: SPACE_CENTRAL_ALCOVE, alt: "", decoding: "async" }
                 }
             }
             div { class: "stage-layer space-orrery",
-                img { src: SPACE_ORRERY, alt: "" }
+                img { src: SPACE_ORRERY, alt: "", decoding: "async" }
             }
             div { class: "stage-layer space-left-niche",
                 div { class: "space-niche__inner",
-                    img { src: SPACE_LEFT_NICHE, alt: "" }
+                    img { src: SPACE_LEFT_NICHE, alt: "", decoding: "async" }
                 }
             }
             div { class: "stage-layer space-right-niche",
                 div { class: "space-niche__inner",
-                    img { src: SPACE_RIGHT_NICHE, alt: "" }
+                    img { src: SPACE_RIGHT_NICHE, alt: "", decoding: "async" }
                 }
             }
             div { class: "stage-layer space-left-pilaster",
-                img { src: SPACE_LEFT_PILASTER, alt: "" }
+                img { src: SPACE_LEFT_PILASTER, alt: "", decoding: "async" }
             }
             div { class: "stage-layer space-right-pilaster",
-                img { src: SPACE_RIGHT_PILASTER, alt: "" }
+                img { src: SPACE_RIGHT_PILASTER, alt: "", decoding: "async" }
             }
             div { class: "stage-layer space-outer-trim",
-                img { src: SPACE_OUTER_TRIM, alt: "" }
+                img { src: SPACE_OUTER_TRIM, alt: "", decoding: "async" }
             }
             div { class: "stage-layer space-inlaid-floor",
                 div { class: "space-inlaid-floor__inner",
-                    img { src: SPACE_INLAID_FLOOR, alt: "" }
+                    img { src: SPACE_INLAID_FLOOR, alt: "", decoding: "async" }
                 }
             }
             div { class: "stage-layer space-plinth",
                 div { class: "space-plinth__inner",
-                    img { src: SPACE_PLINTH, alt: "" }
+                    img { src: SPACE_PLINTH, alt: "", decoding: "async" }
                 }
             }
         }
@@ -330,24 +330,24 @@ fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
             div { class: "artifact-stage", aria_hidden: "true",
                 div { class: "jwst-sunshield",
                     div { class: "jwst-sunshield__inner",
-                        img { src: JWST_SUNSHIELD, alt: "" }
+                        img { src: JWST_SUNSHIELD, alt: "", decoding: "async" }
                     }
                 }
                 div { class: "jwst-platform",
                     div { class: "jwst-platform__inner",
-                        img { src: JWST_PLATFORM, alt: "" }
+                        img { src: JWST_PLATFORM, alt: "", decoding: "async" }
                     }
                 }
                 div { class: "jwst-mirror-wrap",
                     div { class: "jwst-mirror-rot",
                         div { class: "jwst-mirror__inner",
-                            img { src: JWST_PRIMARY_MIRROR, alt: "" }
+                            img { src: JWST_PRIMARY_MIRROR, alt: "", decoding: "async" }
                         }
                     }
                 }
                 div { class: "jwst-secondary",
                     div { class: "jwst-secondary__inner",
-                        img { src: JWST_SECONDARY_SUPPORT, alt: "" }
+                        img { src: JWST_SECONDARY_SUPPORT, alt: "", decoding: "async" }
                     }
                 }
             }

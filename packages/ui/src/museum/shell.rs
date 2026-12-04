@@ -154,14 +154,14 @@ pub fn MuseumShell(
                                         button {
                                             key: "{exhibit.id}",
                                             r#type: "button",
-                                            class: if current_exhibit_id == Some(&*exhibit.id) {
+                                            class: if current_exhibit_id == Some(exhibit.id) {
                                                 "map-modal__item map-modal__item--current"
                                             } else {
                                                 "map-modal__item"
                                             },
                                             onclick: move |_| {
                                                 map_open.set(false);
-                                                on_select_exhibit.call(&*exhibit.id);
+                                                on_select_exhibit.call(exhibit.id);
                                             },
                                             span { "Pièce {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",
@@ -183,14 +183,14 @@ pub fn MuseumShell(
                                         button {
                                             key: "{exhibit.id}",
                                             r#type: "button",
-                                            class: if current_exhibit_id == Some(&*exhibit.id) {
+                                            class: if current_exhibit_id == Some(exhibit.id) {
                                                 "map-modal__item map-modal__item--current"
                                             } else {
                                                 "map-modal__item"
                                             },
                                             onclick: move |_| {
                                                 map_open.set(false);
-                                                on_select_exhibit.call(&*exhibit.id);
+                                                on_select_exhibit.call(exhibit.id);
                                             },
                                             span { "Pièce {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",

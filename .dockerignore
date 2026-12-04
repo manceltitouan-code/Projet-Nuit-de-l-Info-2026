@@ -1,0 +1,21 @@
+# Build artifacts & caches
+target/
+.git/
+.gitignore
+.devenv/
+.direnv/
+.serena/
+
+# Docs & dev tooling configs
+*.md
+devenv.nix
+devenv.lock
+devenv.yaml
+_typos.toml
+clippy.toml
+deny.toml
+rustfmt.toml
+svgo.config.mjs
+Dockerfile
+.dockerignore
+docker-compose*.yml

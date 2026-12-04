@@ -74,6 +74,24 @@ curl -sL --max-time 10 http://127.0.0.1:8080/        # plain-text version
 curl -sL -H "Accept: text/html" http://127.0.0.1:8080/   # normal site
 ```
 
+## Docker (challenges 1 & 2)
+
+Multi-stage build (`rust:1.100-slim` → `scratch`) shipping only the stripped static musl server binary (`~2.96 MB`) and optimized WASM/assets (`~864 KB`):
+
+```bash
+# Build the image
+docker build -t museum-ndi2026:latest .
+
+# Run the container (offline, read-only rootfs, non-root, port 8080)
+docker run --rm -p 8080:8080 --read-only museum-ndi2026:latest
+
+# Optional: override Tokio worker threads or port
+docker run --rm -p 3000:3000 -e PORT=3000 -e TOKIO_WORKER_THREADS=2 --read-only museum-ndi2026:latest
+
+# Inspect image size
+docker images museum-ndi2026:latest
+```
+
 ## Memory check (challenge 1)
 
 ```bash
