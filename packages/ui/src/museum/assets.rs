@@ -166,8 +166,8 @@ mod tests {
 
     #[test]
     fn every_catalog_exhibit_has_an_artifact_asset() {
-        for exhibit in &api::catalog().exhibits {
-            let key = &*exhibit.artifact_key;
+        for exhibit in api::catalog().exhibits {
+            let key = exhibit.artifact_key;
             assert!(
                 key == "james_webb" || artifact_asset(key).is_some(),
                 "missing SVG asset mapping for exhibit `{}` (artifact_key: `{key}`)",

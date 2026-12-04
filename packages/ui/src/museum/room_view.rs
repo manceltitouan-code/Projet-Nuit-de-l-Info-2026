@@ -77,7 +77,7 @@ pub fn RoomView(
                 } else {
                     "stage-badge stage-badge--right"
                 },
-                img {e
+                img {
                     src: ICON_EXPLORE_DIAMOND,
                     alt: "",
                     class: "stage-badge__icon",
@@ -317,7 +317,7 @@ fn SceneBackdrop(scene_key: &'static str) -> Element {
 /// Exhibits added in `museum.json` without custom SVGs render a clean vector medallion automatically.
 #[component]
 fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
-    if let Some(asset) = artifact_asset(&exhibit.artifact_key) {
+    if let Some(asset) = artifact_asset(exhibit.artifact_key) {
         return rsx! {
             div { class: "artifact-stage", aria_hidden: "true",
                 img { src: asset, alt: "" }
@@ -325,7 +325,7 @@ fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
         };
     }
 
-    match &*exhibit.artifact_key {
+    match exhibit.artifact_key {
         "james_webb" => rsx! {
             div { class: "artifact-stage", aria_hidden: "true",
                 div { class: "jwst-sunshield",
