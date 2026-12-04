@@ -150,15 +150,29 @@ mod tests {
         let cat = catalog();
         assert!(!cat.exhibits.is_empty());
 
-        let jwst = cat.exhibit_by_id("james-webb").expect("james-webb exhibit");
-        assert_eq!(jwst.era(), Era::Past);
-        assert_eq!(jwst.wing, WingKind::Permanent);
+        for e in &cat.exhibits {
+            let expected = if e.year >= PROSPECTIVE_START_YEAR {
+                Era::Prospective
+            } else {
+                Era::Past
+            };
+            assert_eq!(e.era(), expected, "era of {}", e.id);
+            assert_eq!(
+                e.is_prospective(),
+                expected == Era::Prospective,
+                "is_prospective of {}",
+                e.id
+            );
+        }
 
-        let future = cat
-            .exhibit_by_id("fusion-propre-2038")
-            .expect("prospective exhibit");
-        assert_eq!(future.era(), Era::Prospective);
-        assert!(future.is_prospective());
+        assert!(
+            cat.exhibits.iter().any(|e| e.era() == Era::Past),
+            "catalog has no past exhibit"
+        );
+        assert!(
+            cat.exhibits.iter().any(Exhibit::is_prospective),
+            "catalog has no prospective exhibit (2027+)"
+        );
     }
 
     #[test]
