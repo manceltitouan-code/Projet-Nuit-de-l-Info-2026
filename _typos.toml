@@ -1,0 +1,19 @@
+[files]
+extend-exclude = [
+  "packages/api/data/museum.json",
+  "packages/ui/assets/**",
+  "packages/web/assets/**",
+  "Cargo.lock",
+]
+
+[default]
+# Ignore everything between double quotes: UI strings are French.
+extend-ignore-re = ['"[^"\n]*"']
+
+[default.extend-words]
+# French words used in comments
+mesures = "mesures"
+mesure = "mesure"
+restes = "restes"
+limite = "limite"
+expresso = "expresso"

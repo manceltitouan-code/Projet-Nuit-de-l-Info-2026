@@ -1,8 +1,12 @@
-//! This crate contains all shared fullstack server functions.
-use dioxus::prelude::*;
+//! This crate contains shared museum domain types, catalog data, and fullstack server functions.
 
-/// Echo the user input on the server.
-#[post("/api/echo")]
-pub async fn echo(input: String) -> Result<String, ServerFnError> {
-    Ok(input)
-}
+pub mod i18n;
+pub mod museum;
+pub mod quiz;
+pub mod scoreboard;
+
+pub use i18n::{Lang, Ui};
+pub use museum::{
+    catalog, catalog_for, Era, Exhibit, HallContent, MuseumCatalog, TerminalContent, WingInfo,
+    WingKind,
+};
