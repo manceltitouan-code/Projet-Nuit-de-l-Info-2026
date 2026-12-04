@@ -12,9 +12,10 @@ workspace = true
 [dependencies]
 dioxus = { workspace = true, features = ["fullstack"] }
 ui = { workspace = true }
+api = { workspace = true, optional = true }
 tokio = { version = "1", optional = true, default-features = false, features = ["rt", "net", "sync", "time"] }
 
 [features]
 default = []
 web = ["dioxus/web"]
-server = ["dioxus/server", "ui/server", "dep:tokio"]
+server = ["dioxus/server", "ui/server", "dep:tokio", "dep:api"]

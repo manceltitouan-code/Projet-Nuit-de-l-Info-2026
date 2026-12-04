@@ -2,7 +2,10 @@
 
 use std::borrow::Cow;
 
-use api::{catalog, WingKind};
+use crate::lang::{set_lang, use_lang};
+use crate::quiz::QuizModal;
+use crate::tunnel::{toggle_crossing, use_tunnel, StatusRegion};
+use api::{catalog_for, WingKind};
 use dioxus::prelude::*;
 
 use super::assets::{ICON_BACK, ICON_BACK_MUTED, ICON_CLOSE, ICON_EMBLEM, ICON_MAP, MUSEUM_CSS};
@@ -18,7 +21,17 @@ pub fn MuseumShell(
     on_select_exhibit: EventHandler<&'static str>,
     children: Element,
 ) -> Element {
-    let cat = catalog();
+    let lang = use_lang();
+    let ui = lang().ui();
+    let cat = catalog_for(lang());
+    let mut tunnel = use_tunnel();
+    let crossing_on = (tunnel.crossing)();
+    let viewport_class = if (tunnel.swell)() {
+        "museum-viewport museum-viewport--swell"
+    } else {
+        "museum-viewport"
+    };
+    let theme = if (tunnel.dark)() { "tunnel" } else { "day" };
     let back_icon = if can_go_back {
         ICON_BACK
     } else {
@@ -38,15 +51,16 @@ pub fn MuseumShell(
     rsx! {
         document::Stylesheet { href: MUSEUM_CSS }
 
-        div { class: "museum-viewport",
+        div { class: viewport_class, "data-theme": theme,
             div { class: "museum-shell",
+                StatusRegion {}
                 // Top Bar ("Barre du jeu")
                 header { class: "museum-topbar",
                     button {
                         r#type: "button",
                         class: back_class,
                         disabled: !can_go_back,
-                        aria_label: "Retour",
+                        aria_label: "{ui.back}",
                         onclick: move |_| {
                             if can_go_back {
                                 on_back.call(());
@@ -59,13 +73,13 @@ pub fn MuseumShell(
                             width: "15",
                             height: "15",
                         }
-                        span { "Retour" }
+                        span { "{ui.back}" }
                     }
 
                     button {
                         r#type: "button",
                         class: "topbar-identity",
-                        aria_label: "Retourner au Hall d'entrée du musée",
+                        aria_label: "{ui.home_aria}",
                         onclick: move |_| on_home.call(()),
                         img {
                             src: ICON_EMBLEM,
@@ -80,8 +94,29 @@ pub fn MuseumShell(
                     div { class: "topbar-controls",
                         button {
                             r#type: "button",
+                            class: "topbar-btn",
+                            onclick: move |_| tunnel.family_open.set(true),
+                            span { "{ui.quiz_button}" }
+                        }
+                        button {
+                            r#type: "button",
+                            class: if crossing_on { "topbar-btn topbar-btn--active" } else { "topbar-btn" },
+                            aria_label: ui.crossing_aria,
+                            aria_pressed: "{crossing_on}",
+                            onclick: move |_| toggle_crossing(tunnel, lang),
+                            span { if crossing_on { "{ui.crossing_stop}" } else { "{ui.crossing_start}" } }
+                        }
+                        button {
+                            r#type: "button",
+                            class: "topbar-btn",
+                            aria_label: ui.lang_switch_aria,
+                            onclick: move |_| set_lang(lang, lang().other()),
+                            span { "{ui.lang_switch_label}" }
+                        }
+                        button {
+                            r#type: "button",
                             class: map_class,
-                            aria_label: "Plan du musée",
+                            aria_label: "{ui.map_aria}",
                             aria_expanded: "{map_open()}",
                             onclick: move |_| map_open.toggle(),
                             img {
@@ -110,17 +145,17 @@ pub fn MuseumShell(
                         class: "map-modal-backdrop",
                         role: "dialog",
                         aria_modal: "true",
-                        aria_label: "Plan du musée",
+                        aria_label: "{ui.map_aria}",
                         onclick: move |_| map_open.set(false),
                         div {
                             class: "map-modal",
                             onclick: move |evt| evt.stop_propagation(),
                             div { class: "map-modal__header",
-                                h2 { class: "map-modal__title", "Plan du musée · Navigation rapide" }
+                                h2 { class: "map-modal__title", "{ui.map_title}" }
                                 button {
                                     r#type: "button",
                                     class: "robert-bar__close",
-                                    aria_label: "Fermer le plan",
+                                    aria_label: "{ui.map_close_aria}",
                                     onclick: move |_| map_open.set(false),
                                     img {
                                         src: ICON_CLOSE,
@@ -143,13 +178,13 @@ pub fn MuseumShell(
                                     map_open.set(false);
                                     on_home.call(());
                                 },
-                                span { "01 · Hall d’entrée" }
-                                span { class: "map-modal__item-meta", "ACCUEIL" }
+                                span { "{ui.map_hall_item}" }
+                                span { class: "map-modal__item-meta", "{ui.map_hall_meta}" }
                             }
 
                             div { class: "map-modal__columns",
                                 div { class: "map-modal__wing",
-                                    h3 { class: "map-modal__wing-title", "01 · Exposition Permanente" }
+                                    h3 { class: "map-modal__wing-title", "{ui.map_permanent_title}" }
                                     for exhibit in cat.exhibits_in_wing(WingKind::Permanent) {
                                         button {
                                             key: "{exhibit.id}",
@@ -163,10 +198,10 @@ pub fn MuseumShell(
                                                 map_open.set(false);
                                                 on_select_exhibit.call(exhibit.id);
                                             },
-                                            span { "Pièce {exhibit.room_number} · {exhibit.title}" }
+                                            span { "{ui.room_word} {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",
                                                 if exhibit.is_prospective() {
-                                                    "{exhibit.year} · FICTION"
+                                                    "{exhibit.year} · {ui.fiction}"
                                                 } else {
                                                     "{exhibit.year}"
                                                 }
@@ -177,7 +212,7 @@ pub fn MuseumShell(
 
                                 div { class: "map-modal__wing",
                                     h3 { class: "map-modal__wing-title map-modal__wing-title--temp",
-                                        "02 · Exposition Temporaire"
+                                        "{ui.map_temporary_title}"
                                     }
                                     for exhibit in cat.exhibits_in_wing(WingKind::Temporary) {
                                         button {
@@ -192,10 +227,10 @@ pub fn MuseumShell(
                                                 map_open.set(false);
                                                 on_select_exhibit.call(exhibit.id);
                                             },
-                                            span { "Pièce {exhibit.room_number} · {exhibit.title}" }
+                                            span { "{ui.room_word} {exhibit.room_number} · {exhibit.title}" }
                                             span { class: "map-modal__item-meta",
                                                 if exhibit.is_prospective() {
-                                                    "{exhibit.year} · FICTION"
+                                                    "{exhibit.year} · {ui.fiction}"
                                                 } else {
                                                     "{exhibit.year}"
                                                 }
@@ -206,6 +241,10 @@ pub fn MuseumShell(
                             }
                         }
                     }
+                }
+
+                if (tunnel.family_open)() {
+                    QuizModal {}
                 }
             }
         }

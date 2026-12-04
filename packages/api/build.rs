@@ -1,9 +1,8 @@
-//! Compile-time generator for the static zero-copy museum catalog.
+//! Compile-time generator for the static zero-copy museum catalogs (FR and EN).
 //!
-//! Reads `data/museum.json` at build time and emits `$OUT_DIR/catalog_data.rs`
-//! containing `static CATALOG: MuseumCatalog` backed exclusively by `&'static str`
-//! and `&'static [...]` slices in `.rodata` — zero runtime JSON parsing and zero
-//! heap allocations on server, WASM, and desktop targets.
+//! Reads `data/museum.json` and `data/museum.en.json` at build time and emits
+//! `$OUT_DIR/catalog_data.rs` containing `static CATALOG_FR` and `static CATALOG_EN`,
+//! backed exclusively by `&'static str` and `&'static [...]` slices in `.rodata`.
 
 use serde::Deserialize;
 use std::env;
@@ -80,14 +79,9 @@ struct MuseumCatalog {
     exhibits: Vec<Exhibit>,
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
-    writeln!(io::stdout(), "cargo:rerun-if-changed=data/museum.json")?;
-
-    let raw = fs::read_to_string("data/museum.json")?;
-    let cat: MuseumCatalog = serde_json::from_str(&raw)?;
-
-    let mut out = String::with_capacity(raw.len() + 2048);
-    out.push_str("static CATALOG: MuseumCatalog = MuseumCatalog {\n");
+fn render(name: &str, cat: &MuseumCatalog) -> Result<String, Box<dyn Error>> {
+    let mut out = String::with_capacity(64 * 1024);
+    writeln!(out, "static {name}: MuseumCatalog = MuseumCatalog {{")?;
     writeln!(out, "    museum_name: {:?},", cat.museum_name)?;
     writeln!(out, "    period_label: {:?},", cat.period_label)?;
 
@@ -154,6 +148,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
     out.push_str("    ],\n");
     out.push_str("};\n");
+    Ok(out)
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let mut stdout = io::stdout();
+    let sources = [
+        ("data/museum.json", "CATALOG_FR"),
+        ("data/museum.en.json", "CATALOG_EN"),
+    ];
+
+    let mut out = String::new();
+    for (path, name) in sources {
+        writeln!(stdout, "cargo:rerun-if-changed={path}")?;
+        let raw = fs::read_to_string(path)?;
+        let cat: MuseumCatalog = serde_json::from_str(&raw)?;
+        out.push_str(&render(name, &cat)?);
+    }
 
     let out_dir = PathBuf::from(env::var("OUT_DIR")?);
     fs::write(out_dir.join("catalog_data.rs"), out)?;

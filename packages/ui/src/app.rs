@@ -3,7 +3,9 @@
 
 use std::borrow::Cow;
 
-use api::{catalog, WingKind};
+use crate::lang::{use_lang, use_lang_provider};
+use crate::tunnel::use_tunnel_provider;
+use api::{catalog_for, WingKind};
 use dioxus::prelude::*;
 
 use crate::{HallView, MuseumShell, RoomView};
@@ -35,6 +37,9 @@ struct AppState {
 /// Application root shared by all platforms: provides state and mounts the router.
 #[component]
 pub fn App() -> Element {
+    let lang = use_lang_provider();
+    use_tunnel_provider();
+
     let state = AppState {
         map_open: use_signal(|| false),
         guided_tour: use_signal(|| false),
@@ -42,7 +47,7 @@ pub fn App() -> Element {
     use_context_provider(|| state);
 
     rsx! {
-        document::Title { "{catalog().museum_name}" }
+        document::Title { "{catalog_for(lang()).museum_name}" }
         Router::<Route> {}
     }
 }
@@ -51,7 +56,8 @@ pub fn App() -> Element {
 fn Hall() -> Element {
     let nav = use_navigator();
     let mut state = use_context::<AppState>();
-    let cat = catalog();
+    let lang = use_lang();
+    let cat = catalog_for(lang());
 
     rsx! {
         MuseumShell {
@@ -95,21 +101,26 @@ fn Hall() -> Element {
 fn ExhibitRoom(id: String) -> Element {
     let nav = use_navigator();
     let mut state = use_context::<AppState>();
-    let cat = catalog();
+    let lang = use_lang();
+    let ui = lang().ui();
+    let cat = catalog_for(lang());
 
     let Some(exhibit) = cat
         .exhibit_by_id(&id)
         .or_else(|| cat.first_in_wing(WingKind::Permanent))
     else {
         return rsx! {
-            div { class: "museum-viewport", "Aucune pièce disponible dans le catalogue." }
+            div { class: "museum-viewport", "{ui.no_room}" }
         };
     };
 
     let wing_prefix = cat
         .wing_info(exhibit.wing)
-        .map_or("EXPOSITION", |w| w.breadcrumb_prefix);
-    let breadcrumb = Cow::Owned(format!("{wing_prefix}  /  PIÈCE {}", exhibit.room_number));
+        .map_or(ui.exposition_fallback, |w| w.breadcrumb_prefix);
+    let breadcrumb = Cow::Owned(format!(
+        "{wing_prefix}  /  {} {}",
+        ui.room_word_upper, exhibit.room_number
+    ));
 
     rsx! {
         MuseumShell {

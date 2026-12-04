@@ -1,5 +1,6 @@
 //! Compact interactive architectural minimap ("Mini-plan du musée").
 
+use crate::lang::use_lang;
 use api::WingKind;
 use dioxus::prelude::*;
 
@@ -17,6 +18,8 @@ pub fn MuseumMinimap(
     location_label: &'static str,
     on_open_map: EventHandler<()>,
 ) -> Element {
+    let lang = use_lang();
+    let ui = lang().ui();
     let map_svg = match location {
         MinimapLocation::Hall => MINIMAP_HALL,
         MinimapLocation::Wing(WingKind::Permanent) => MINIMAP_PERMANENT,
@@ -27,7 +30,7 @@ pub fn MuseumMinimap(
         button {
             r#type: "button",
             class: "minimap-card",
-            aria_label: "Ouvrir le plan complet du musée",
+            aria_label: ui.minimap_open_aria,
             onclick: move |_| on_open_map.call(()),
             div { class: "minimap-card__head",
                 img {
@@ -37,20 +40,20 @@ pub fn MuseumMinimap(
                     width: "13",
                     height: "13",
                 }
-                p { class: "minimap-card__title", "PLAN DU MUSÉE" }
+                p { class: "minimap-card__title", "{ui.minimap_title}" }
                 p { class: "minimap-card__compass", "N ↑" }
             }
             div { class: "minimap-card__body",
                 div { class: "minimap-card__svg-wrap",
                     img {
                         src: map_svg,
-                        alt: "Plan schématique des ailes du musée",
+                        alt: ui.minimap_alt,
                         width: "98",
                         height: "61",
                     }
                 }
                 div { class: "minimap-card__legend",
-                    p { class: "minimap-card__here", "Vous êtes ici" }
+                    p { class: "minimap-card__here", "{ui.minimap_here}" }
                     p { class: "minimap-card__loc", "{location_label}" }
                 }
             }

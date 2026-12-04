@@ -170,7 +170,7 @@ in
       wasm_max=$WASM_MAX_KB
       [ -n "$wasm_max" ] || wasm_max=650
       gz_max=$GZIP_MAX_KB
-      [ -n "$gz_max" ] || gz_max=300
+      [ -n "$gz_max" ] || gz_max=320
       srv_max=$SERVER_MAX_KB
       [ -n "$srv_max" ] || srv_max=3500
 

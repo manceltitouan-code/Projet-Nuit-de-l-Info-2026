@@ -1,6 +1,7 @@
 //! Entrance Hall view ("Hall du musée" — Figma node 2:2).
 
-use api::{catalog, WingKind};
+use crate::lang::use_lang;
+use api::{catalog_for, WingKind};
 use dioxus::prelude::*;
 
 use super::assets::{
@@ -17,7 +18,9 @@ pub fn HallView(
     on_start_tour: EventHandler<()>,
     on_open_map: EventHandler<()>,
 ) -> Element {
-    let cat = catalog();
+    let lang = use_lang();
+    let ui = lang().ui();
+    let cat = catalog_for(lang());
     let hall = &cat.hall;
     let mut robert_open = use_signal(|| true);
 
@@ -28,7 +31,7 @@ pub fn HallView(
         // Interactive Vector Stage (1170 x 500 aspect ratio)
         section {
             class: "museum-stage",
-            aria_label: "Hall d'entrée du musée",
+            aria_label: ui.hall_aria,
 
             div { class: "stage-architecture", aria_hidden: "true",
                 div { class: "stage-layer stage-layer--full",
@@ -74,28 +77,28 @@ pub fn HallView(
                     width: "10",
                     height: "10",
                 }
-                span { class: "stage-badge__mode", "EXPLORATION" }
+                span { class: "stage-badge__mode", "{ui.mode_explore}" }
             }
 
-            // Portal Hotspot: Exposition Permanente
+            // Portal Hotspot: Permanent Exhibition
             button {
                 r#type: "button",
                 class: "stage-hotspot stage-hotspot--gold stage-hotspot--hall-left",
-                aria_label: "Entrer dans l'Exposition Permanente",
+                aria_label: ui.enter_permanent_aria,
                 onclick: move |_| on_enter_wing.call(WingKind::Permanent),
                 img { src: ICON_DOOR_ACTIVE, alt: "", width: "17", height: "17" }
             }
 
-            // Portal Hotspot: Exposition Temporaire
+            // Portal Hotspot: Temporary Exhibition
             button {
                 r#type: "button",
                 class: "stage-hotspot stage-hotspot--hall-right",
-                aria_label: "Entrer dans l'Exposition Temporaire",
+                aria_label: ui.enter_temporary_aria,
                 onclick: move |_| on_enter_wing.call(WingKind::Temporary),
                 img { src: ICON_DOOR_IDLE, alt: "", width: "17", height: "17" }
             }
 
-            // Door Plaque: Exposition Permanente
+            // Door Plaque: Permanent Exhibition
             if let Some(wing) = permanent {
                 button {
                     r#type: "button",
@@ -106,7 +109,7 @@ pub fn HallView(
                 }
             }
 
-            // Door Plaque: Exposition Temporaire
+            // Door Plaque: Temporary Exhibition
             if let Some(wing) = temporary {
                 button {
                     r#type: "button",
@@ -121,7 +124,7 @@ pub fn HallView(
             button {
                 r#type: "button",
                 class: "stage-robert stage-robert--hall",
-                aria_label: "Parler à Robert ou lancer la visite guidée",
+                aria_label: ui.robert_hall_aria,
                 onclick: move |_| {
                     if robert_open() {
                         on_start_tour.call(());
@@ -131,7 +134,7 @@ pub fn HallView(
                 },
                 img {
                     src: ICON_ROBERT_MASCOT,
-                    alt: "Robert, le guide du musée",
+                    alt: ui.robert_alt,
                     class: "stage-robert__avatar",
                     width: "64",
                     height: "64",
@@ -143,13 +146,13 @@ pub fn HallView(
             }
         }
 
-        // Exploration Notebook ("Carnet d'exploration")
+        // Exploration Notebook
         div { class: "museum-notebook",
             div { class: "notebook-row",
                 div { class: "wings-section",
                     p { class: "wings-heading", "{hall.wings_heading}" }
                     div { class: "wings-grid",
-                        for wing in &cat.wings {
+                        for wing in cat.wings {
                             button {
                                 key: "{wing.number}",
                                 r#type: "button",

@@ -1,5 +1,6 @@
 //! Interactive dialogue bar for Robert, the museum guide.
 
+use crate::lang::use_lang;
 use dioxus::prelude::*;
 
 use super::assets::{ICON_CHAT, ICON_CLOSE, ICON_ROBERT_AVATAR, ICON_TOUR_ARROW};
@@ -19,6 +20,8 @@ pub fn RobertBar(
     on_cta: EventHandler<()>,
     on_close: EventHandler<()>,
 ) -> Element {
+    let lang = use_lang();
+    let ui = lang().ui();
     let cta_icon = match cta_kind {
         RobertCtaKind::GuidedTour => ICON_TOUR_ARROW,
         RobertCtaKind::Story => ICON_CHAT,
@@ -27,7 +30,7 @@ pub fn RobertBar(
     rsx! {
         section {
             class: "robert-bar",
-            aria_label: "Dialogue avec Robert",
+            aria_label: ui.robert_dialog_aria,
             div { class: "robert-bar__portrait",
                 img {
                     src: ICON_ROBERT_AVATAR,
@@ -44,7 +47,7 @@ pub fn RobertBar(
                 button {
                     r#type: "button",
                     class: "robert-bar__close",
-                    aria_label: "Fermer le message de Robert",
+                    aria_label: ui.robert_close_aria,
                     onclick: move |_| on_close.call(()),
                     img {
                         src: ICON_CLOSE,

@@ -7,16 +7,26 @@
 
 use serde::Serialize;
 
+use crate::i18n::Lang;
+
 /// Year boundary separating historical events (2006–2026) from prospective fiction (2027–2046).
 pub const PROSPECTIVE_START_YEAR: u16 = 2027;
 
 include!(concat!(env!("OUT_DIR"), "/catalog_data.rs"));
 
-/// Returns a `&'static` reference to the compile-time museum catalog.
-/// Zero heap allocation, zero runtime JSON parsing, shared across all targets.
+/// Returns the catalog for `lang`: compile-time static, zero allocation.
+#[inline]
+pub const fn catalog_for(lang: Lang) -> &'static MuseumCatalog {
+    match lang {
+        Lang::Fr => &CATALOG_FR,
+        Lang::En => &CATALOG_EN,
+    }
+}
+
+/// French catalog (default language; used by tests and the terminal client).
 #[inline]
 pub const fn catalog() -> &'static MuseumCatalog {
-    &CATALOG
+    &CATALOG_FR
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
@@ -197,6 +207,36 @@ mod tests {
                 assert_eq!(prev, i.checked_sub(1).map(|j| ids[j]), "prev of {}", e.id);
                 assert_eq!(next, ids.get(i + 1).copied(), "next of {}", e.id);
             }
+        }
+    }
+
+    #[test]
+    fn translations_match_structure() {
+        let fr = catalog_for(Lang::Fr);
+        let en = catalog_for(Lang::En);
+
+        assert_eq!(fr.wings.len(), en.wings.len());
+        for (a, b) in fr.wings.iter().zip(en.wings) {
+            assert_eq!(a.id, b.id);
+            assert_eq!(a.number, b.number);
+        }
+
+        assert_eq!(fr.exhibits.len(), en.exhibits.len());
+        for (a, b) in fr.exhibits.iter().zip(en.exhibits) {
+            assert_eq!(a.id, b.id, "id order");
+            assert_eq!(a.wing, b.wing, "wing of {}", a.id);
+            assert_eq!(a.room_number, b.room_number, "room of {}", a.id);
+            assert_eq!(a.scene_number, b.scene_number, "scene of {}", a.id);
+            assert_eq!(a.gallery_name, b.gallery_name, "gallery of {}", a.id);
+            assert_eq!(a.year, b.year, "year of {}", a.id);
+            assert_eq!(a.scene_key, b.scene_key, "scene_key of {}", a.id);
+            assert_eq!(a.artifact_key, b.artifact_key, "artifact_key of {}", a.id);
+            assert_eq!(a.details.len(), b.details.len(), "details of {}", a.id);
+            assert!(
+                !b.title.is_empty() && !b.summary.is_empty(),
+                "empty EN text for {}",
+                a.id
+            );
         }
     }
 }

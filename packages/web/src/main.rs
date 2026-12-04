@@ -10,6 +10,9 @@ mod server {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
+    use api::quiz::QUESTIONS_PER_GAME;
+    use api::scoreboard::Scoreboard;
+    use dioxus::server::axum::routing::{get, post};
     use dioxus::server::axum::{
         body::{to_bytes, Body},
         extract::{DefaultBodyLimit, Request, State},
@@ -141,6 +144,47 @@ mod server {
         Response::from_parts(parts, Body::from(bytes))
     }
 
+    type Board = Arc<Mutex<Scoreboard>>;
+
+    fn parse_field(body: &str, key: &str) -> Option<usize> {
+        body.split('&')
+            .find_map(|kv| kv.strip_prefix(key)?.strip_prefix('=')?.parse().ok())
+    }
+
+    fn json(board: &Scoreboard) -> Response {
+        (
+            [(header::CONTENT_TYPE, "application/json")],
+            board.to_json(),
+        )
+            .into_response()
+    }
+
+    /// `POST /api/quiz/score` with body `score=3&total=5`.
+    async fn post_score(State(board): State<Board>, body: String) -> Response {
+        let (Some(score), Some(total)) = (parse_field(&body, "score"), parse_field(&body, "total"))
+        else {
+            return StatusCode::BAD_REQUEST.into_response();
+        };
+        if total != QUESTIONS_PER_GAME {
+            return StatusCode::BAD_REQUEST.into_response();
+        }
+        let Ok(mut board) = board.lock() else {
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        };
+        if !board.record(score) {
+            return StatusCode::BAD_REQUEST.into_response();
+        }
+        json(&board)
+    }
+
+    /// `GET /api/quiz/stats`.
+    async fn get_stats(State(board): State<Board>) -> Response {
+        match board.lock() {
+            Ok(board) => json(&board),
+            Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
+        }
+    }
+
     /// Launches the fullstack server on a single-threaded Tokio runtime with
     /// capped blocking threads, bounded concurrency, and a zero-copy SSR cache.
     pub fn run(app: fn() -> super::Element) -> ExitCode {
@@ -165,8 +209,15 @@ mod server {
                 ssr_cache: Arc::new(Mutex::new(SsrCache::default())),
             };
 
+            let board: Board = Arc::new(Mutex::new(Scoreboard::default()));
+            let api_routes = Router::new()
+                .route("/api/quiz/score", post(post_score))
+                .route("/api/quiz/stats", get(get_stats))
+                .with_state(board);
+
             let router = Router::new()
                 .serve_dioxus_application(ServeConfig::new(), app)
+                .merge(api_routes)
                 .layer(middleware::from_fn_with_state(limits, guard_and_cache_ssr))
                 .layer(DefaultBodyLimit::max(MAX_BODY_BYTES));
 

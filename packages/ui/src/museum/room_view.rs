@@ -1,9 +1,10 @@
 //! Modular Exhibit Room view ("Pièce 01 · James-Webb" — Figma node 2:8).
 //!
-//! Renders any `&'static Exhibit` from `packages/api/data/museum.json` with
+//! Renders any `&'static Exhibit` from the compile-time catalog with
 //! pluggable vector scenes and artifacts.
 
-use api::{catalog, Exhibit};
+use crate::lang::use_lang;
+use api::{catalog_for, Exhibit};
 use dioxus::prelude::*;
 
 use super::assets::{
@@ -23,11 +24,13 @@ pub fn RoomView(
     on_select_exhibit: EventHandler<&'static str>,
     on_open_map: EventHandler<()>,
 ) -> Element {
-    let cat = catalog();
+    let lang = use_lang();
+    let ui = lang().ui();
+    let cat = catalog_for(lang());
     let (prev_id, next_id) = cat.neighbors(exhibit);
     let wing_label = cat
         .wing_info(exhibit.wing)
-        .map_or("Galerie", |w| w.minimap_label);
+        .map_or(ui.gallery_fallback, |w| w.minimap_label);
 
     let mut inspect_open = use_signal(|| false);
     let mut robert_open = use_signal(|| true);
@@ -50,9 +53,9 @@ pub fn RoomView(
     };
 
     let story_label = if story_open() {
-        "Fermer l'histoire"
+        ui.story_close
     } else {
-        "Lire l'histoire"
+        ui.story_open
     };
 
     rsx! {
@@ -85,7 +88,7 @@ pub fn RoomView(
                     height: "10",
                 }
                 span { class: "stage-badge__mode",
-                    if guided_tour { "VISITE GUIDÉE" } else { "EXPLORATION" }
+                    if guided_tour { "{ui.mode_tour}" } else { "{ui.mode_explore}" }
                 }
             }
 
@@ -114,14 +117,14 @@ pub fn RoomView(
             button {
                 r#type: "button",
                 class: "stage-robert stage-robert--room",
-                aria_label: "Parler à Robert",
+                aria_label: ui.robert_room_aria,
                 onclick: move |_| {
                     robert_open.set(true);
                     story_open.toggle();
                 },
                 img {
                     src: ICON_ROBERT_MASCOT,
-                    alt: "Robert, le guide du musée",
+                    alt: ui.robert_alt,
                     class: "stage-robert__avatar",
                     width: "64",
                     height: "64",
@@ -146,14 +149,14 @@ pub fn RoomView(
                         div { class: "inspect-card__head",
                             div {
                                 p { class: "inspect-card__eyebrow",
-                                    "PIÈCE {exhibit.room_number}  ·  {exhibit.year}  ·  {exhibit.category}"
+                                    "{ui.room_word_upper} {exhibit.room_number}  ·  {exhibit.year}  ·  {exhibit.category}"
                                 }
                                 h2 { class: "inspect-card__title", "{exhibit.title}" }
                             }
                             button {
                                 r#type: "button",
                                 class: "robert-bar__close",
-                                aria_label: "Fermer la fiche détaillée",
+                                aria_label: ui.sheet_close_aria,
                                 onclick: move |_| inspect_open.set(false),
                                 img {
                                     src: ICON_CLOSE,
@@ -166,13 +169,11 @@ pub fn RoomView(
                         }
 
                         if exhibit.is_prospective() {
-                            p { class: "inspect-card__prospective",
-                                "Récit prospectif (2027 – 2046) : projection de fiction scientifique basée sur les recherches actuelles."
-                            }
+                            p { class: "inspect-card__prospective", "{ui.prospective_note}" }
                         }
 
                         ul { class: "inspect-card__list",
-                            for point in &exhibit.details {
+                            for point in exhibit.details {
                                 li { "{point}" }
                             }
                         }
@@ -181,17 +182,17 @@ pub fn RoomView(
             }
         }
 
-        // Cartel & Visit Helper ("Cartel et aide à la visite")
+        // Cartel & Visit Helper
         div { class: "museum-notebook",
             div { class: "notebook-row",
                 article { class: "cartel",
                     div { class: "cartel__meta",
                         p { class: "cartel__eyebrow",
-                            "PIÈCE {exhibit.room_number}  /  {exhibit.section_subtitle}"
+                            "{ui.room_word_upper} {exhibit.room_number}  /  {exhibit.section_subtitle}"
                         }
                         div { class: "cartel__tags",
                             if exhibit.is_prospective() {
-                                span { class: "era-pill", "PROSPECTIVE · FICTION" }
+                                span { class: "era-pill", "{ui.prospective_pill}" }
                             }
                             p { class: "cartel__year-cat",
                                 "{exhibit.year}  ·  {exhibit.category}"
@@ -202,7 +203,7 @@ pub fn RoomView(
                     h2 { class: "cartel__title", "{exhibit.title}" }
                     p { class: "cartel__summary", "{exhibit.summary}" }
 
-                    nav { class: "cartel__nav", aria_label: "Navigation entre les pièces",
+                    nav { class: "cartel__nav", aria_label: ui.rooms_nav_aria,
                         button {
                             r#type: "button",
                             class: "btn-secondary",
@@ -217,7 +218,7 @@ pub fn RoomView(
                                 width: "13",
                                 height: "13",
                             }
-                            span { "Précédent" }
+                            span { "{ui.previous}" }
                         }
 
                         button {
@@ -228,7 +229,7 @@ pub fn RoomView(
                                 None => on_home.call(()),
                             },
                             span {
-                                if next_id.is_some() { "Suivant" } else { "Hall" }
+                                if next_id.is_some() { "{ui.next}" } else { "{ui.hall}" }
                             }
                             img {
                                 src: ICON_NEXT,
@@ -250,7 +251,7 @@ pub fn RoomView(
 
             if robert_open() {
                 RobertBar {
-                    role: "ROBERT  /  GUIDE DU MUSÉE",
+                    role: ui.robert_role_room,
                     message: robert_message,
                     cta_label: story_label,
                     cta_kind: RobertCtaKind::Story,
@@ -314,9 +315,12 @@ fn SceneBackdrop(scene_key: &'static str) -> Element {
 }
 
 /// Renders the exhibit's central artwork matching `artifact_key`.
-/// Exhibits added in `museum.json` without custom SVGs render a clean vector medallion automatically.
+/// Exhibits added in the catalog without custom SVGs render a clean vector medallion automatically.
 #[component]
 fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
+    let lang = use_lang();
+    let ui = lang().ui();
+
     if let Some(asset) = artifact_asset(exhibit.artifact_key) {
         return rsx! {
             div { class: "artifact-stage", aria_hidden: "true",
@@ -363,7 +367,7 @@ fn ExhibitArtifact(exhibit: &'static Exhibit) -> Element {
                     span { class: "artifact-fallback__year", "{exhibit.year}" }
                     span { class: "artifact-fallback__tag",
                         if exhibit.is_prospective() {
-                            "PROSPECTIVE"
+                            "{ui.prospective_tag}"
                         } else {
                             "{exhibit.category}"
                         }
