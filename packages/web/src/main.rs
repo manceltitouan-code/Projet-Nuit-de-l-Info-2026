@@ -171,6 +171,9 @@ mod server {
             let router = Router::new()
                 .serve_dioxus_application(ServeConfig::new(), app)
                 .layer(middleware::from_fn_with_state(limits, guard_and_cache_ssr))
+                // Outside the SSR cache, which is keyed by path only: a terminal client
+                // must be answered in plain text and never receive cached HTML.
+                .layer(middleware::from_fn(super::terminal::negotiate))
                 .layer(DefaultBodyLimit::max(MAX_BODY_BYTES));
 
             if dioxus::server::axum::serve(listener, router).await.is_err() {
@@ -214,17 +217,9 @@ fn main() -> std::process::ExitCode {
     server::run(WebApp)
 }
 
+/// Client (WASM) entry point.
 #[cfg(not(feature = "server"))]
 fn main() {
-    // Server: terminal clients are answered before reaching the Dioxus router.
-    #[cfg(feature = "server")]
-    dioxus::serve(|| async {
-        use dioxus::server::axum::middleware;
-
-        Ok(dioxus::server::router(WebApp).layer(middleware::from_fn(terminal::negotiate)))
-    });
-
-    #[cfg(not(feature = "server"))]
     dioxus::launch(WebApp);
 }
 

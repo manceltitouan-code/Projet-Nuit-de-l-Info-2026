@@ -272,7 +272,7 @@ fn masthead(out: &mut String, cat: &MuseumCatalog) {
         &format!("{BOLD}{GOLD}"),
         &format!("∩  {}", cat.museum_name.to_uppercase()),
     );
-    centered(out, MUTED, &cat.period_label);
+    centered(out, MUTED, cat.period_label);
 }
 
 /// Scene badge on the left, mode badge on the right.
@@ -313,7 +313,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
     // Title and purpose
     masthead(&mut out, cat);
     out.push('\n');
-    for line in &cat.terminal.purpose {
+    for line in cat.terminal.purpose {
         centered(&mut out, CREAM, line);
     }
     out.push('\n');
@@ -349,7 +349,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
 
     // Wing descriptions
     let _ = writeln!(out, " {BOLD}{GOLD}{}{RESET}", hall.wings_heading);
-    for wing in &cat.wings {
+    for wing in cat.wings {
         let colour = wing_colour(wing.id);
         let rooms = cat.exhibits_in_wing(wing.id).count();
         let _ = writeln!(
@@ -357,7 +357,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
             "\n {BOLD}{colour}{} {}{RESET}{MUTED}  ·  {rooms} salles{RESET}",
             wing.number, wing.title
         );
-        for line in wrap(&wing.description, WIDTH - 4) {
+        for line in wrap(wing.description, WIDTH - 4) {
             let _ = writeln!(out, "    {CREAM}{line}{RESET}");
         }
     }
@@ -378,7 +378,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
     // Robert's message
     rule(&mut out);
     let _ = writeln!(out, " {BOLD}{GOLD}{}{RESET}", hall.robert_role);
-    for line in wrap(&cat.terminal.robert_greeting, WIDTH - 2) {
+    for line in wrap(cat.terminal.robert_greeting, WIDTH - 2) {
         let _ = writeln!(out, " {CREAM}{line}{RESET}");
     }
     rule(&mut out);
@@ -393,7 +393,7 @@ fn render_hall(cat: &MuseumCatalog, url: &str) -> String {
 fn hall_commands(out: &mut String, cat: &MuseumCatalog, url: &str) {
     let _ = writeln!(out, " {BOLD}{GOLD}COMMANDES DISPONIBLES{RESET}");
     command(out, CREAM, url, "/", "Afficher le hall d’entrée");
-    for wing in &cat.wings {
+    for wing in cat.wings {
         if let Some(first) = cat.first_in_wing(wing.id) {
             let rooms = cat.exhibits_in_wing(wing.id).count();
             command(
@@ -435,14 +435,14 @@ fn render_room(cat: &MuseumCatalog, exhibit: &Exhibit, url: &str) -> String {
     cartel(&mut out, exhibit, colour);
 
     rule(&mut out);
-    robert_says(&mut out, &cat.hall.robert_role, exhibit);
+    robert_says(&mut out, cat.hall.robert_role, exhibit);
     rule(&mut out);
 
     room_commands(&mut out, cat, exhibit, url);
 
     let prefix = cat
         .wing_info(exhibit.wing)
-        .map_or("", |w| &*w.breadcrumb_prefix);
+        .map_or("", |w| w.breadcrumb_prefix);
     let _ = writeln!(
         out,
         "\n {MUTED}{prefix}  /  PIÈCE {}{RESET}",
@@ -477,7 +477,7 @@ fn medallion(out: &mut String, exhibit: &Exhibit) {
     for (row, &(indent, left, inner, fill, right)) in OVAL.iter().enumerate() {
         let (style, text) = match row {
             4 => (TITLE, year.as_str()),
-            5 => (MUTED, &*exhibit.category),
+            5 => (MUTED, exhibit.category),
             6 => (FICTION, seal),
             _ => ("", ""),
         };
@@ -542,7 +542,7 @@ fn cartel(out: &mut String, exhibit: &Exhibit, colour: &str) {
     }
 
     let _ = writeln!(out, " {TITLE}{}{RESET}", exhibit.title);
-    for line in wrap(&exhibit.summary, WIDTH - 2) {
+    for line in wrap(exhibit.summary, WIDTH - 2) {
         let _ = writeln!(out, " {CREAM}{line}{RESET}");
     }
 
@@ -551,7 +551,7 @@ fn cartel(out: &mut String, exhibit: &Exhibit, colour: &str) {
         "\n {HEADING}{}{RESET}",
         exhibit.examine_label.to_uppercase()
     );
-    for point in &exhibit.details {
+    for point in exhibit.details {
         for (i, line) in wrap(point, WIDTH - 6).iter().enumerate() {
             let bullet = if i == 0 { "•" } else { " " };
             let _ = writeln!(out, "  {colour}{bullet}{RESET} {CREAM}{line}{RESET}");
@@ -564,12 +564,12 @@ fn cartel(out: &mut String, exhibit: &Exhibit, colour: &str) {
 fn robert_says(out: &mut String, role: &str, exhibit: &Exhibit) {
     let mut lines: Vec<(&str, String)> = vec![(HEADING, role.to_owned())];
     lines.extend(
-        wrap(&exhibit.robert_prompt, ROBERT_TEXT)
+        wrap(exhibit.robert_prompt, ROBERT_TEXT)
             .into_iter()
             .map(|line| (TITLE, line)),
     );
     lines.extend(
-        wrap(&exhibit.robert_story, ROBERT_TEXT)
+        wrap(exhibit.robert_story, ROBERT_TEXT)
             .into_iter()
             .map(|line| (CREAM, line)),
     );
@@ -643,7 +643,7 @@ fn render_plan(cat: &MuseumCatalog, url: &str) -> String {
         "Entrer dans une salle : son identifiant est affiché sous son nom",
     );
 
-    for wing in &cat.wings {
+    for wing in cat.wings {
         let colour = wing_colour(wing.id);
         let rooms = cat.exhibits_in_wing(wing.id).count();
         let _ = writeln!(
@@ -672,7 +672,7 @@ fn plan_row(out: &mut String, exhibit: &Exhibit, colour: &str) {
     let meta_style = if fiction { GOLD } else { MUTED };
     let prefix = format!("Pièce {}  ", exhibit.room_number);
     let used = prefix.chars().count() + meta.chars().count();
-    let title = clip(&exhibit.title, WIDTH.saturating_sub(used + 3));
+    let title = clip(exhibit.title, WIDTH.saturating_sub(used + 3));
     let gap = (WIDTH - 2)
         .saturating_sub(used + title.chars().count())
         .max(1);
@@ -838,7 +838,7 @@ mod tests {
     #[test]
     fn fiction_is_labelled_only_on_prospective_rooms() {
         let cat = catalog();
-        for exhibit in &cat.exhibits {
+        for exhibit in cat.exhibits {
             let screen = visible(&render_room(cat, exhibit, "http://x"));
             assert_eq!(
                 screen.contains("PROSPECTIVE · FICTION"),
@@ -852,7 +852,7 @@ mod tests {
     #[test]
     fn rooms_link_to_their_neighbours() {
         let cat = catalog();
-        for exhibit in &cat.exhibits {
+        for exhibit in cat.exhibits {
             let screen = visible(&render_room(cat, exhibit, "http://x"));
             let (prev, next) = cat.neighbors(exhibit);
             for id in prev.into_iter().chain(next) {

@@ -47,11 +47,11 @@ pub struct HallContent {
 }
 
 /// Texts that only make sense in the terminal (`curl`) version.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 pub struct TerminalContent {
     /// Purpose of the app, one entry per printed line.
-    pub purpose: Box<[Box<str>]>,
-    pub robert_greeting: Box<str>,
+    pub purpose: &'static [&'static str],
+    pub robert_greeting: &'static str,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
