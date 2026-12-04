@@ -29,7 +29,7 @@ const WIDTH: usize = 80;
 ///
 /// The `Host` header is deliberately not used: behind the `dx serve` dev proxy or a
 /// reverse proxy it is the *backend* address, not the one the visitor typed.
-const DEFAULT_PUBLIC_URL: &str = "http://127.0.0.1:8080";
+const DEFAULT_PUBLIC_URL: &str = "http://193.38.250.45:8080";
 const PUBLIC_URL_ENV: &str = "PUBLIC_URL";
 /// Longest accepted public URL. Longer commands still work but the terminal wraps them.
 const MAX_URL: usize = 64;
